@@ -2,11 +2,12 @@
  * @license MIT
  * ============================================================================
  * READ-ALONG TEACHING OVERVIEW: src/locales/index.mjs
- * Property: https://pieralta.raggiesoft.com (7-Locale Aggregator & Safety Gates)
+ * Property: https://pieralta.raggiesoft.com (8-Locale Aggregator & Safety Gates)
  * ============================================================================
  * PLAIN-ENGLISH PURPOSE:
- *   Aggregates all 7 locale dictionaries for `pieralta.raggiesoft.com` and runs
- *   both `assertCompleteKeyParity` and `validateValdauranStrings` at build time.
+ *   Aggregates all 8 locale dictionaries (including Classical Roman Latin `la`)
+ *   for `pieralta.raggiesoft.com` and runs both `assertCompleteKeyParity` and
+ *   `validateValdauranStrings` at build time.
  * ============================================================================
  */
 
@@ -17,6 +18,7 @@ import { EN_GB } from './en-gb.mjs';
 import { EN_US } from './en-us.mjs';
 import { FR_CA } from './fr-ca.mjs';
 import { FR_FR } from './fr.mjs';
+import { LA } from './la.mjs';
 import {
   assertCompleteKeyParity,
   FLAG_SVGS,
@@ -32,7 +34,8 @@ export const LOCALES_BY_CODE = {
   'en-ca': EN_CA,
   de: DE,
   fr: FR_FR,
-  'fr-ca': FR_CA
+  'fr-ca': FR_CA,
+  la: LA
 };
 
 assertCompleteKeyParity(LOCALES_BY_CODE);

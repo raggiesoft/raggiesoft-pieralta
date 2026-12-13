@@ -1146,7 +1146,7 @@ function buildSite() {
   fs.writeFileSync(path.join(distRoot, `${INDEXNOW_KEY}.txt`), INDEXNOW_KEY, 'utf8');
 
   console.log(
-    `🏰 [pieralta.raggiesoft.com] Built ${sitemapUrls.length} multilingual routes (bare Valdauràn root + 7 explicit locale trees) into ${distRoot}`
+    `🏰 [pieralta.raggiesoft.com] Built ${sitemapUrls.length} multilingual routes (bare Valdauràn root + 8 explicit locale trees incl. Classical Roman Latin) into ${distRoot}`
   );
 }
 

@@ -92,6 +92,12 @@
       "nativeName": "Français (CA)",
       "urlPrefix": "/fr-ca",
       "officialStatus": "count-guest"
+    },
+    {
+      "code": "la",
+      "nativeName": "Latina (Romana)",
+      "urlPrefix": "/la",
+      "officialStatus": "classical-heritage"
     }
   ]
 }
