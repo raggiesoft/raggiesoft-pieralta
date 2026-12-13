@@ -11,10 +11,15 @@
  *        one-click flag switch banner (zero forced redirects!).
  *     3. Interactive `1988 Cold War Watch` vs. `2003 Preserved Museum Plaza`
  *        camera-locked comparison toggle on `/checkpoint-delta` (`autoplay: false`).
+ *     4. Accessible Desktop Flag Language Picker Popover (`[data-locale-picker]`)
+ *        with `aria-expanded`, `Escape` focus restoration, and outside-click dismiss
+ *        (while expanding inline as a 2-column touch grid inside mobile drawers).
  * ============================================================================
  */
 (function () {
   'use strict';
+
+  document.documentElement.setAttribute('data-js-ready', 'true');
 
   var LAMP_STORAGE_KEY = 'rs_pieralta_lamp_mode';
 
@@ -119,7 +124,46 @@
     }
   }
 
+  /* Accessible Desktop Flag Language Popover Controller:
+   * - Clicking `[data-locale-picker-btn]` toggles `.is-open` and `aria-expanded`.
+   * - Clicking outside `[data-locale-picker]` or pressing `Escape` closes the menu
+   *   and returns keyboard focus cleanly to the trigger button. */
+  function initLocalePicker() {
+    var picker = document.querySelector('[data-locale-picker]');
+    var btn = document.querySelector('[data-locale-picker-btn]');
+    if (!picker || !btn) return;
+
+    function closePicker(restoreFocus) {
+      if (!picker.classList.contains('is-open')) return;
+      picker.classList.remove('is-open');
+      btn.setAttribute('aria-expanded', 'false');
+      if (restoreFocus && typeof btn.focus === 'function') {
+        btn.focus();
+      }
+    }
+
+    btn.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      var willOpen = !picker.classList.contains('is-open');
+      picker.classList.toggle('is-open', willOpen);
+      btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    });
+
+    document.addEventListener('click', function (ev) {
+      if (!picker.contains(ev.target)) {
+        closePicker(false);
+      }
+    });
+
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' || ev.key === 'Esc') {
+        closePicker(true);
+      }
+    });
+  }
+
   initLampSwitcher();
+  initLocalePicker();
   initBrowserSwitchBanner();
   initCheckpointEraToggle();
 })();

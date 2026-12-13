@@ -538,7 +538,7 @@ function renderDocumentShell({
         ? buildLocalizedHref('/x-valdauran', routeSlug)
         : buildLocalizedHref(targetPrefix, routeSlug);
     const isCurrent = localeDef.code === def.code;
-    return `<a class="flag-pill" href="${escapeHtml(targetHref)}" lang="${escapeHtml(def.htmlLang)}" title="${escapeHtml(def.nativeName)}" aria-label="${escapeHtml(def.nativeName)}"${isCurrent ? ' aria-current="true"' : ''}>${FLAG_SVGS[def.code]}<span>${escapeHtml(def.shortCode)}</span></a>`;
+    return `<a class="flag-pill" href="${escapeHtml(targetHref)}" lang="${escapeHtml(def.htmlLang)}" title="${escapeHtml(def.nativeName)}" aria-label="${escapeHtml(def.nativeName)}"${isCurrent ? ' aria-current="true"' : ''}>${FLAG_SVGS[def.code]}<span class="flag-pill-name">${escapeHtml(def.nativeName)}</span><span class="flag-pill-code">${escapeHtml(def.shortCode)}</span></a>`;
   }).join('');
 
   const switchBannerHtml = showSwitchBanner
@@ -635,11 +635,8 @@ function renderDocumentShell({
   <header class="site-header" data-theme="dark">
     <div class="header-inner">
       <a class="brand-link" href="${escapeHtml(buildLocalizedHref(urlPrefix, '/'))}">
-        <img class="brand-shield" src="${escapeHtml(IMAGES.pieraltaShieldSvg)}" width="30" height="35" alt="" aria-hidden="true" />
-        <span class="brand-text-group">
-          <span class="brand-title">${escapeHtml(bodyLocale.meta.siteName)}</span>
-          <span class="brand-subtitle">${escapeHtml(bodyLocale.meta.siteTagline)}</span>
-        </span>
+        <img class="brand-shield" src="${escapeHtml(IMAGES.pieraltaShieldSvg)}" width="24" height="28" alt="" aria-hidden="true" />
+        <span class="brand-title">${escapeHtml(bodyLocale.meta.siteName)}</span>
       </a>
 
       <button
@@ -670,8 +667,22 @@ function renderDocumentShell({
           </ul>
         </nav>
 
-        <div class="locale-flag-bar" role="group" aria-label="Select language">
-          ${flagPillsHtml}
+        <div class="locale-picker" data-locale-picker>
+          <button
+            type="button"
+            class="locale-picker-btn"
+            data-locale-picker-btn
+            aria-expanded="false"
+            aria-controls="header-locale-menu"
+            aria-label="Language: ${escapeHtml(localeDef.nativeName)}"
+          >
+            ${FLAG_SVGS[localeDef.code]}
+            <span>${escapeHtml(localeDef.shortCode)}</span>
+            <span class="locale-picker-caret" aria-hidden="true">▾</span>
+          </button>
+          <div id="header-locale-menu" class="locale-flag-bar" role="group" aria-label="Select language">
+            ${flagPillsHtml}
+          </div>
         </div>
 
         <div class="lamp-switcher" role="group" aria-label="Display lighting">
