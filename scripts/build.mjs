@@ -882,6 +882,7 @@ function renderDocumentShell({
         <li><a href="${escapeHtml(buildLocalizedHref(urlPrefix, '/sanctuary'))}">${escapeHtml(bodyLocale.nav.sanctuary)}</a></li>
         <li><a href="${escapeHtml(buildLocalizedHref(urlPrefix, '/checkpoint-delta'))}">${escapeHtml(bodyLocale.nav.checkpoint)}</a></li>
         <li><a href="${escapeHtml(ORIGINS.valdaura)}">${escapeHtml(bodyLocale.nav.republicCta)}</a></li>
+        <li><a href="${escapeHtml(`${ORIGINS.valdaura}${buildLocalizedHref(urlPrefix, '/learn/lexicon')}`)}">Lexicòn Valdauràn</a></li>
         <li><a href="${escapeHtml(ORIGINS.books)}/pieralta">${escapeHtml(bodyLocale.nav.bookCta)}</a></li>
         <li><a href="https://raggiesoft.com">RaggieSoft Home</a></li>
         <li><a href="https://raggiesoft.com/about/privacy">Privacy Policy</a></li>
