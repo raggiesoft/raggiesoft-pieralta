@@ -1095,6 +1095,197 @@
     border-radius: var(--radius-sm);
     border: 1px solid var(--border-strong);
   }
+
+  /* ==========================================================================
+   * LIVE FORTRESS STATUS, KEEPSAKE PASS, 75-CM VITRINE EXPLORER & RIDGE MAP
+   * ========================================================================== */
+  .led-headcode {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.77rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    background: #0a1411;
+    color: #fbbf24;
+    border: 1px solid #d97706;
+    border-radius: 0.35rem;
+    padding: 0.22rem 0.58rem;
+  }
+
+  .exhibit-stamp {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.18rem 0.58rem;
+    border-radius: 999px;
+    background: var(--bg-surface);
+    color: var(--ink-muted);
+    border: 1px solid var(--border-strong);
+  }
+
+  .status-modes-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .status-mode-pill,
+  .vitrine-tab-btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.35rem;
+    padding: 0.36rem 0.75rem;
+    border-radius: 999px;
+    background: var(--bg-elevated);
+    color: var(--ink-primary);
+    border: 1px solid var(--border-strong);
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .status-mode-pill:hover,
+  .vitrine-tab-btn:hover {
+    border-color: var(--accent-pine);
+  }
+
+  .status-mode-pill[aria-pressed="true"],
+  .vitrine-tab-btn[aria-pressed="true"] {
+    background: var(--accent-pine);
+    color: var(--accent-pine-ink);
+    border-color: var(--accent-pine);
+  }
+
+  .ridge-stops-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 0.55rem;
+    margin-bottom: 1rem;
+  }
+
+  .ridge-stop-btn {
+    appearance: none;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 0.18rem;
+    padding: 0.65rem 0.8rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-elevated);
+    color: var(--ink-primary);
+    border: 1px solid var(--border-strong);
+    font-family: inherit;
+    cursor: pointer;
+    min-height: 3.35rem;
+  }
+
+  .ridge-stop-btn:hover {
+    border-color: var(--accent-pine);
+  }
+
+  .ridge-stop-elev {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
+
+  .ridge-stop-code {
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: inherit;
+  }
+
+  .ridge-stop-btn[aria-pressed="true"] {
+    background: var(--accent-pine);
+    color: var(--accent-pine-ink);
+    border-color: var(--accent-pine);
+  }
+
+  .ridge-stop-btn[aria-pressed="true"] .ridge-stop-elev {
+    color: var(--accent-pine-ink);
+    opacity: 0.9;
+  }
+
+  .ridge-detail-panel {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+    border-left: 4px solid var(--accent-brass);
+    border-radius: var(--radius-md);
+    padding: 1.1rem 1.25rem;
+    margin-top: 0.85rem;
+  }
+
+  /* Souvenir Literary Keepsake Pass */
+  .pass-form-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1.1rem;
+  }
+
+  .pass-field {
+    flex: 1 1 240px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.32rem;
+  }
+
+  .pass-field label {
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--ink-primary);
+  }
+
+  .pass-input {
+    width: 100%;
+    min-height: 2.7rem;
+    padding: 0.5rem 0.8rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-family: inherit;
+    font-size: 0.95rem;
+  }
+
+  .souvenir-ticket-card {
+    background: var(--bg-elevated);
+    border: 2px dashed var(--accent-brass);
+    border-radius: var(--radius-md);
+    padding: 1.2rem 1.35rem;
+  }
+
+  .souvenir-ticket-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.8rem;
+    border-bottom: 1px solid var(--border-strong);
+    padding-bottom: 0.75rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .souvenir-ticket-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 0.85rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .souvenir-watermark {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: var(--accent-brass);
+    border-top: 1px solid var(--border-subtle);
+    padding-top: 0.65rem;
+  }
 }
 
 @layer utilities {

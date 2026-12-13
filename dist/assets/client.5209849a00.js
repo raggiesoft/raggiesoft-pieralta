@@ -162,8 +162,142 @@
     });
   }
 
+  /* 5. Live "Today at the Fortress" Seasonal Calendar & Route C1 Gate Widget */
+  function initFortressLiveStatus() {
+    var box = document.querySelector('[data-fortress-status]');
+    if (!box) return;
+
+    var ledEl = document.getElementById('fortress-live-led');
+    var headEl = document.getElementById('fortress-live-headline');
+    var sumEl = document.getElementById('fortress-live-summary');
+    var btns = box.querySelectorAll('[data-status-btn]');
+    if (!ledEl || !headEl || !sumEl || !btns.length) return;
+
+    function selectMode(modeId) {
+      for (var i = 0; i < btns.length; i++) {
+        var btn = btns[i];
+        var match = btn.getAttribute('data-status-btn') === modeId;
+        btn.setAttribute('aria-pressed', match ? 'true' : 'false');
+        if (match) {
+          ledEl.textContent = btn.getAttribute('data-status-led') || '';
+          headEl.textContent =
+            (btn.getAttribute('data-status-label') || '') +
+            ' · ' +
+            (btn.getAttribute('data-status-hours') || '');
+          sumEl.textContent = btn.getAttribute('data-status-summary') || '';
+        }
+      }
+    }
+
+    /* Detect today's actual calendar mode automatically on first load */
+    var now = new Date();
+    var m = now.getMonth() + 1; /* 1..12 */
+    var d = now.getDate();
+    var dow = now.getDay(); /* 0=Sun, 1=Mon .. 6=Sat */
+    var autoMode = 'main';
+
+    if ((m === 12 && d >= 24) || m === 1 || m === 2 || m === 3) {
+      autoMode = 'winter';
+    } else if (m === 12 && dow === 1 && d >= 8 && d <= 14) {
+      autoMode = 'sensory';
+    } else if (m === 12 && (dow === 5 || dow === 6 || dow === 0)) {
+      autoMode = 'advent';
+    } else if (dow === 1 && m >= 5 && m <= 10 && d <= 7) {
+      autoMode = 'sensory';
+    } else if (dow === 1) {
+      autoMode = 'maintenance';
+    }
+
+    selectMode(autoMode);
+
+    for (var b = 0; b < btns.length; b++) {
+      btns[b].addEventListener('click', function (ev) {
+        selectMode(ev.currentTarget.getAttribute('data-status-btn') || 'main');
+      });
+    }
+  }
+
+  /* 6. Souvenir Sanctuary Pass Personalizer (`/visit`) */
+  function initSouvenirPass() {
+    var box = document.querySelector('[data-souvenir-pass]');
+    if (!box) return;
+
+    var guestIn = document.getElementById('souvenir-guest-input');
+    var tierSel = document.getElementById('souvenir-tier-select');
+    var outGuest = document.getElementById('souvenir-out-guest');
+    var outTier = document.getElementById('souvenir-out-tier');
+    if (!guestIn || !tierSel || !outGuest || !outTier) return;
+
+    function syncTicket() {
+      var val = String(guestIn.value || '').trim();
+      outGuest.textContent = val || guestIn.defaultValue || 'Sanctuary Guest';
+      outTier.textContent = tierSel.value || '';
+    }
+
+    guestIn.addEventListener('input', syncTicket);
+    tierSel.addEventListener('change', syncTicket);
+  }
+
+  /* 7. Interactive 75-cm Virtual Vitrine Explorer (`La Galaria del Tesòr`) */
+  function initVitrineExplorer() {
+    var box = document.querySelector('[data-vitrine-explorer]');
+    if (!box) return;
+
+    var codeEl = document.getElementById('vitrine-active-code');
+    var titleEl = document.getElementById('vitrine-active-title');
+    var bodyEl = document.getElementById('vitrine-active-body');
+    var btns = box.querySelectorAll('[data-vitrine-btn]');
+    if (!codeEl || !titleEl || !bodyEl || !btns.length) return;
+
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].addEventListener('click', function (ev) {
+        var picked = ev.currentTarget;
+        var id = picked.getAttribute('data-vitrine-btn');
+        for (var j = 0; j < btns.length; j++) {
+          btns[j].setAttribute('aria-pressed', btns[j].getAttribute('data-vitrine-btn') === id ? 'true' : 'false');
+        }
+        codeEl.textContent = (picked.getAttribute('data-vitrine-code') || '') + ' · 75 cm';
+        titleEl.textContent = picked.getAttribute('data-vitrine-title') || '';
+        bodyEl.textContent = picked.getAttribute('data-vitrine-body') || '';
+      });
+    }
+  }
+
+  /* 8. Interactive 750 m Walkable Spur & Step-Free Ridge Elevation Map */
+  function initRidgeMap() {
+    var maps = document.querySelectorAll('[data-ridge-map]');
+    if (!maps.length) return;
+
+    for (var m = 0; m < maps.length; m++) {
+      (function (box) {
+        var elevEl = box.querySelector('#ridge-active-elev');
+        var titleEl = box.querySelector('#ridge-active-title');
+        var detailEl = box.querySelector('#ridge-active-detail');
+        var btns = box.querySelectorAll('[data-ridge-stop]');
+        if (!elevEl || !titleEl || !detailEl || !btns.length) return;
+
+        for (var i = 0; i < btns.length; i++) {
+          btns[i].addEventListener('click', function (ev) {
+            var picked = ev.currentTarget;
+            var id = picked.getAttribute('data-ridge-stop');
+            for (var j = 0; j < btns.length; j++) {
+              btns[j].setAttribute('aria-pressed', btns[j].getAttribute('data-ridge-stop') === id ? 'true' : 'false');
+            }
+            elevEl.textContent = picked.getAttribute('data-stop-elev') || '';
+            titleEl.textContent = picked.getAttribute('data-stop-title') || '';
+            detailEl.textContent = picked.getAttribute('data-stop-detail') || '';
+          });
+        }
+      })(maps[m]);
+    }
+  }
+
   initLampSwitcher();
   initLocalePicker();
   initBrowserSwitchBanner();
   initCheckpointEraToggle();
+  initFortressLiveStatus();
+  initSouvenirPass();
+  initVitrineExplorer();
+  initRidgeMap();
 })();

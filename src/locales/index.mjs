@@ -38,4 +38,4 @@ export const LOCALES_BY_CODE = {
 assertCompleteKeyParity(LOCALES_BY_CODE);
 validateValdauranStrings(flattenLocaleTree(X_VALDAURAN));
 
-export { FLAG_SVGS, LOCALE_DEFINITIONS };
+export { FLAG_SVGS, flattenLocaleTree, LOCALE_DEFINITIONS };

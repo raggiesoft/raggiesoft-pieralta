@@ -28,7 +28,18 @@ import { fileURLToPath } from 'node:url';
 
 import { FACTS, IMAGES, ORIGINS } from '../src/data/facts.mjs';
 import {
+  FORTRESS_STATUS_MODES,
+  RIDGE_MAP_STOPS,
+  RIDGE_MAP_UI,
+  SIEGECRAFT_PLAQUE,
+  STATUS_AND_PASS_UI,
+  TREASURY_UI,
+  TREASURY_VITRINES
+} from '../src/data/castle-exhibits.mjs';
+import { validateValdauranStrings } from '../src/data/valdauran-linter.mjs';
+import {
   FLAG_SVGS,
+  flattenLocaleTree,
   LOCALE_DEFINITIONS,
   LOCALES_BY_CODE
 } from '../src/locales/index.mjs';
@@ -113,7 +124,63 @@ function buildLocalizedHref(urlPrefix, routeSlug) {
 // ----------------------------------------------------------------------------
 // PAGE RENDERERS (`/`, `/visit`, `/castle-and-treasury`, `/sanctuary`, `/checkpoint-delta`)
 // ----------------------------------------------------------------------------
-function renderHomePage(t, urlPrefix) {
+function renderLiveStatusBanner(localeCode) {
+  const ui = STATUS_AND_PASS_UI[localeCode] || STATUS_AND_PASS_UI['en-gb'];
+  const defaultMode = FORTRESS_STATUS_MODES[0];
+  const modeButtonsHtml = FORTRESS_STATUS_MODES.map((m, idx) => {
+    const label = m.labels[localeCode] || m.labels['en-gb'];
+    const summary = m.summaries[localeCode] || m.summaries['en-gb'];
+    return `<button type="button" class="status-mode-pill" data-status-btn="${escapeHtml(m.id)}" data-status-led="${escapeHtml(m.led)}" data-status-hours="${escapeHtml(m.hours)}" data-status-label="${escapeHtml(label)}" data-status-summary="${escapeHtml(summary)}" aria-pressed="${idx === 0 ? 'true' : 'false'}">${escapeHtml(label)}</button>`;
+  }).join('');
+
+  return `
+    <section class="section-block" aria-labelledby="live-status-heading">
+      <div class="era-comparison-box" data-fortress-status>
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.4rem;">
+          <span class="section-kicker" style="margin:0;">${escapeHtml(ui.statusKicker)}</span>
+          <span id="fortress-live-led" class="led-headcode">${escapeHtml(defaultMode.led)}</span>
+        </div>
+        <h2 id="live-status-heading" class="section-title" style="margin-bottom:0.3rem;">${escapeHtml(ui.statusTitle)}</h2>
+        <p id="fortress-live-headline" style="font-weight:800;font-size:1.05rem;color:var(--accent-pine);margin:0 0 0.35rem;" aria-live="polite">${escapeHtml(defaultMode.labels[localeCode] || defaultMode.labels['en-gb'])} · ${escapeHtml(defaultMode.hours)}</p>
+        <p id="fortress-live-summary" style="color:var(--ink-secondary);margin:0 0 0.95rem;" aria-live="polite">${escapeHtml(defaultMode.summaries[localeCode] || defaultMode.summaries['en-gb'])}</p>
+        <span class="stat-label" style="margin-bottom:0.4rem;">${escapeHtml(ui.previewModesLabel)}</span>
+        <div class="status-modes-row" role="group" aria-label="${escapeHtml(ui.previewModesLabel)}">
+          ${modeButtonsHtml}
+        </div>
+      </div>
+    </section>`;
+}
+
+function renderRidgeElevationMap(localeCode) {
+  const ui = RIDGE_MAP_UI[localeCode] || RIDGE_MAP_UI['en-gb'];
+  const firstStop = RIDGE_MAP_STOPS[0];
+  const stopButtonsHtml = RIDGE_MAP_STOPS.map((st, idx) => {
+    const title = st.titles[localeCode] || st.titles['en-gb'];
+    const detail = st.details[localeCode] || st.details['en-gb'];
+    return `<button type="button" class="ridge-stop-btn" data-ridge-stop="${escapeHtml(st.id)}" data-stop-elev="${escapeHtml(st.elev)}" data-stop-title="${escapeHtml(title)}" data-stop-detail="${escapeHtml(detail)}" aria-pressed="${idx === 0 ? 'true' : 'false'}"><span class="ridge-stop-elev">${escapeHtml(st.elev)}</span><strong class="ridge-stop-code">${escapeHtml(st.code)}</strong></button>`;
+  }).join('');
+
+  return `
+    <section class="section-block" aria-labelledby="ridge-map-heading">
+      <div class="era-comparison-box" data-ridge-map>
+        <span class="section-kicker">${escapeHtml(ui.kicker)}</span>
+        <h2 id="ridge-map-heading" class="section-title" style="margin-bottom:0.35rem;">${escapeHtml(ui.title)}</h2>
+        <p class="section-lead" style="margin-bottom:1rem;">${escapeHtml(ui.lead)}</p>
+        <div class="ridge-stops-grid" role="group" aria-label="${escapeHtml(ui.title)}">
+          ${stopButtonsHtml}
+        </div>
+        <div class="ridge-detail-panel" aria-live="polite">
+          <span id="ridge-active-elev" class="led-headcode">${escapeHtml(firstStop.elev)}</span>
+          <h3 id="ridge-active-title" class="castle-card-title" style="margin:0.45rem 0 0.35rem;">${escapeHtml(firstStop.titles[localeCode] || firstStop.titles['en-gb'])}</h3>
+          <p id="ridge-active-detail" style="margin:0;color:var(--ink-secondary);">${escapeHtml(firstStop.details[localeCode] || firstStop.details['en-gb'])}</p>
+        </div>
+      </div>
+    </section>`;
+}
+
+function renderHomePage(t, urlPrefix, localeCode = 'en-gb') {
+  const passUi = STATUS_AND_PASS_UI[localeCode] || STATUS_AND_PASS_UI['en-gb'];
+  const dictHref = `${ORIGINS.valdaura}${urlPrefix === '' ? '' : urlPrefix}/learn#learner-dictionary`;
   const factsHtml = t.home.quickFacts
     .map(
       (f) => `
@@ -167,6 +234,8 @@ function renderHomePage(t, urlPrefix) {
       </figure>
     </section>
 
+    ${renderLiveStatusBanner(localeCode)}
+
     <section class="section-block" aria-labelledby="quick-facts-heading">
       <div class="section-header">
         <h2 id="quick-facts-heading" class="section-title">${escapeHtml(t.home.quickFactsTitle)}</h2>
@@ -182,6 +251,14 @@ function renderHomePage(t, urlPrefix) {
       </div>
       <div class="cards-grid-2">
         ${highlightsHtml}
+      </div>
+    </section>
+
+    <section class="section-block" aria-labelledby="dict-bridge-heading">
+      <div class="sanctuary-callout">
+        <h2 id="dict-bridge-heading" class="section-title" style="font-size:1.35rem;">${escapeHtml(passUi.dictCalloutTitle)}</h2>
+        <p style="margin:0 0 0.85rem;color:var(--ink-secondary);">${escapeHtml(passUi.dictCalloutBody)}</p>
+        <a class="btn-pine" href="${escapeHtml(dictHref)}">${escapeHtml(passUi.dictCalloutCta)}</a>
       </div>
     </section>
 
@@ -203,7 +280,8 @@ function renderHomePage(t, urlPrefix) {
     </section>`;
 }
 
-function renderVisitPage(t) {
+function renderVisitPage(t, localeCode = 'en-gb') {
+  const passUi = STATUS_AND_PASS_UI[localeCode] || STATUS_AND_PASS_UI['en-gb'];
   const seasonsHtml = t.visit.seasons
     .map(
       (s) => `
@@ -245,6 +323,8 @@ function renderVisitPage(t) {
       </figure>
     </section>
 
+    ${renderLiveStatusBanner(localeCode)}
+
     <section class="section-block" aria-labelledby="stop-one-heading">
       <div class="sanctuary-callout is-sacred">
         <h2 id="stop-one-heading" class="section-title" style="font-size:1.45rem;">${escapeHtml(t.visit.stopOneTitle)}</h2>
@@ -277,10 +357,63 @@ function renderVisitPage(t) {
         <h2 id="dining-heading" class="section-title" style="font-size:1.4rem;">${escapeHtml(t.visit.diningTitle)}</h2>
         <p style="margin:0;color:var(--ink-secondary);">${escapeHtml(t.visit.diningBody)}</p>
       </div>
+    </section>
+
+    <section class="section-block" aria-labelledby="souvenir-pass-heading">
+      <div class="era-comparison-box" data-souvenir-pass>
+        <span class="section-kicker">${escapeHtml(passUi.passKicker)}</span>
+        <h2 id="souvenir-pass-heading" class="section-title" style="margin-bottom:0.35rem;">${escapeHtml(passUi.passTitle)}</h2>
+        <p class="section-lead" style="margin-bottom:1rem;">${escapeHtml(passUi.passLead)}</p>
+
+        <div class="pass-form-row">
+          <div class="pass-field">
+            <label for="souvenir-guest-input">${escapeHtml(passUi.guestNameLabel)}</label>
+            <input id="souvenir-guest-input" class="pass-input" type="text" maxlength="48" value="${escapeHtml(passUi.guestNameDefault)}" autocomplete="off" />
+          </div>
+          <div class="pass-field">
+            <label for="souvenir-tier-select">${escapeHtml(passUi.passTierLabel)}</label>
+            <select id="souvenir-tier-select" class="pass-input">
+              <option value="${escapeHtml(passUi.tierStandard)}" selected>${escapeHtml(passUi.tierStandard)}</option>
+              <option value="${escapeHtml(passUi.tierSensory)}">${escapeHtml(passUi.tierSensory)}</option>
+              <option value="${escapeHtml(passUi.tierCombo)}">${escapeHtml(passUi.tierCombo)}</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="souvenir-ticket-card" aria-live="polite">
+          <div class="souvenir-ticket-header">
+            <div>
+              <span class="led-headcode">PUORTA SEMPRE AVIÈRTA · 1274</span>
+              <h3 class="castle-card-title" style="margin-top:0.4rem;">Castèld de Pieralta &amp; La Galaria del Tesòr</h3>
+            </div>
+            <img src="${escapeHtml(IMAGES.pieraltaShieldSvg)}" width="40" height="46" alt="" aria-hidden="true" />
+          </div>
+          <div class="souvenir-ticket-grid">
+            <div>
+              <span class="stat-label">${escapeHtml(passUi.guestNameLabel)}</span>
+              <strong id="souvenir-out-guest" class="stat-value" style="font-size:1.15rem;">${escapeHtml(passUi.guestNameDefault)}</strong>
+            </div>
+            <div>
+              <span class="stat-label">${escapeHtml(passUi.passTierLabel)}</span>
+              <strong id="souvenir-out-tier" class="stat-value" style="font-size:1.02rem;">${escapeHtml(passUi.tierStandard)}</strong>
+            </div>
+          </div>
+          <p class="souvenir-watermark">${escapeHtml(passUi.passWatermark)}</p>
+        </div>
+      </div>
     </section>`;
 }
 
-function renderCastlePage(t) {
+function renderCastlePage(t, localeCode = 'en-gb') {
+  const trUi = TREASURY_UI[localeCode] || TREASURY_UI['en-gb'];
+  const plaque = SIEGECRAFT_PLAQUE[localeCode] || SIEGECRAFT_PLAQUE['en-gb'];
+  const firstVitrine = TREASURY_VITRINES[0];
+
+  const vitrineTabsHtml = TREASURY_VITRINES.map((v, idx) => {
+    const title = v.titles[localeCode] || v.titles['en-gb'];
+    const body = v.bodies[localeCode] || v.bodies['en-gb'];
+    return `<button type="button" class="vitrine-tab-btn" data-vitrine-btn="${escapeHtml(v.id)}" data-vitrine-code="${escapeHtml(v.chestCode)}" data-vitrine-title="${escapeHtml(title)}" data-vitrine-body="${escapeHtml(body)}" aria-pressed="${idx === 0 ? 'true' : 'false'}">${escapeHtml(v.chestCode)}</button>`;
+  }).join('');
   const erasHtml = t.castle.eras
     .map(
       (e) => `
@@ -333,6 +466,40 @@ function renderCastlePage(t) {
           </div>
         </article>
       </div>
+    </section>
+
+    <section class="section-block" aria-labelledby="vitrine-explorer-heading">
+      <div class="era-comparison-box" data-vitrine-explorer>
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.4rem;">
+          <span class="section-kicker" style="margin:0;">${escapeHtml(trUi.kicker)}</span>
+          <span class="led-headcode">${escapeHtml(trUi.sightlineBadge)}</span>
+        </div>
+        <h2 id="vitrine-explorer-heading" class="section-title" style="margin-bottom:0.35rem;">${escapeHtml(trUi.title)}</h2>
+        <p class="section-lead" style="margin-bottom:1rem;">${escapeHtml(trUi.lead)}</p>
+
+        <div class="status-modes-row" role="group" aria-label="${escapeHtml(trUi.title)}">
+          ${vitrineTabsHtml}
+        </div>
+
+        <div class="ridge-detail-panel" aria-live="polite">
+          <span id="vitrine-active-code" class="led-headcode">${escapeHtml(firstVitrine.chestCode)} · 75 cm</span>
+          <h3 id="vitrine-active-title" class="castle-card-title" style="margin:0.45rem 0 0.35rem;">${escapeHtml(firstVitrine.titles[localeCode] || firstVitrine.titles['en-gb'])}</h3>
+          <p id="vitrine-active-body" style="margin:0;color:var(--ink-secondary);">${escapeHtml(firstVitrine.bodies[localeCode] || firstVitrine.bodies['en-gb'])}</p>
+        </div>
+      </div>
+    </section>
+
+    ${renderRidgeElevationMap(localeCode)}
+
+    <section class="section-block" aria-labelledby="siegecraft-plaque-heading">
+      <div class="sanctuary-callout">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.35rem;">
+          <span class="section-kicker" style="margin:0;">${escapeHtml(plaque.kicker)}</span>
+          <span class="exhibit-stamp">${escapeHtml(plaque.stamp)}</span>
+        </div>
+        <h2 id="siegecraft-plaque-heading" class="section-title" style="font-size:1.38rem;">${escapeHtml(plaque.title)}</h2>
+        <p style="margin:0;color:var(--ink-secondary);">${escapeHtml(plaque.body)}</p>
+      </div>
     </section>`;
 }
 
@@ -381,7 +548,7 @@ function renderSanctuaryPage(t) {
     </section>`;
 }
 
-function renderCheckpointPage(t) {
+function renderCheckpointPage(t, localeCode = 'en-gb') {
   const exhibitsHtml = t.checkpoint.exhibits
     .map(
       (ex) => `
@@ -446,7 +613,9 @@ function renderCheckpointPage(t) {
         <h2 id="checkpoint-transit-heading" class="section-title" style="font-size:1.35rem;">${escapeHtml(t.checkpoint.transitNoteTitle)}</h2>
         <p style="margin:0;color:var(--ink-secondary);">${escapeHtml(t.checkpoint.transitNoteBody)}</p>
       </div>
-    </section>`;
+    </section>
+
+    ${renderRidgeElevationMap(localeCode)}`;
 }
 
 function renderNotFoundPage(t) {
@@ -801,21 +970,21 @@ function buildSite() {
       sectionKey: 'home',
       ogImage: IMAGES.ogHome,
       ogImageAlt: 'Castèld de Pieralta — Europe’s Best-Preserved Medieval Sanctuary Fortress',
-      renderFn: (t, prefix) => renderHomePage(t, prefix)
+      renderFn: (t, prefix, code) => renderHomePage(t, prefix, code)
     },
     {
       slug: '/visit',
       sectionKey: 'visit',
       ogImage: IMAGES.ogHome,
       ogImageAlt: 'Plan Your Visit to Castèld de Pieralta — Stop #1 Sacred Decorum & Free Route C1 Shuttle',
-      renderFn: (t) => renderVisitPage(t)
+      renderFn: (t, _prefix, code) => renderVisitPage(t, code)
     },
     {
       slug: '/castle-and-treasury',
       sectionKey: 'castle',
       ogImage: IMAGES.ogHome,
       ogImageAlt: 'Five Architectural Eras, 18 m Wine-Hoist Lift & La Galaria del Tesòr',
-      renderFn: (t) => renderCastlePage(t)
+      renderFn: (t, _prefix, code) => renderCastlePage(t, code)
     },
     {
       slug: '/sanctuary',
@@ -829,9 +998,30 @@ function buildSite() {
       sectionKey: 'checkpoint',
       ogImage: IMAGES.ogCheckpoint,
       ogImageAlt: 'Checkpoint Delta Cold War Border Memorial Museum & Preserve — Operated by Castèld de Pieralta',
-      renderFn: (t) => renderCheckpointPage(t)
+      renderFn: (t, _prefix, code) => renderCheckpointPage(t, code)
     }
   ];
+
+  validateValdauranStrings(
+    flattenLocaleTree({
+      statusModes: FORTRESS_STATUS_MODES.map((m) => ({
+        l: m.labels['x-valdauran'],
+        s: m.summaries['x-valdauran']
+      })),
+      passUi: STATUS_AND_PASS_UI['x-valdauran'],
+      trUi: TREASURY_UI['x-valdauran'],
+      vitrines: TREASURY_VITRINES.map((v) => ({
+        t: v.titles['x-valdauran'],
+        b: v.bodies['x-valdauran']
+      })),
+      ridgeUi: RIDGE_MAP_UI['x-valdauran'],
+      ridgeStops: RIDGE_MAP_STOPS.map((r) => ({
+        t: r.titles['x-valdauran'],
+        d: r.details['x-valdauran']
+      })),
+      plaque: SIEGECRAFT_PLAQUE['x-valdauran']
+    })
+  );
 
   const sitemapUrls = [];
 
@@ -844,7 +1034,7 @@ function buildSite() {
           : `${canonicalPath.replace(/^\//, '')}/index.html`;
 
       const headSection = target.headLocale[route.sectionKey];
-      const mainHtml = route.renderFn(target.bodyLocale, target.urlPrefix);
+      const mainHtml = route.renderFn(target.bodyLocale, target.urlPrefix, target.localeDef.code);
 
       const jsonLdObject =
         route.slug === '/'
