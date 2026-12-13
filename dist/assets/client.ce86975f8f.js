@@ -7,8 +7,9 @@
  * PLAIN-ENGLISH PURPOSE:
  *   Progressive-enhancement script for `pieralta.raggiesoft.com`:
  *     1. Daylight / Auto / Evening Lamp Switcher (`rs_pieralta_lamp_mode`).
- *     2. Browser-Language Recommendation Highlighter on the native `Valdauràn`
- *        one-click flag switch banner (zero forced redirects!).
+ *     2. Persistent Language Memory & Cross-Portal `.raggiesoft.com` Sync
+ *        between `pieralta.raggiesoft.com` and `valdaura.raggiesoft.com`, plus
+ *        Browser-Language Recommendation Highlighter on the `Valdauràn` banner.
  *     3. Interactive `1988 Cold War Watch` vs. `2003 Preserved Museum Plaza`
  *        camera-locked comparison toggle on `/checkpoint-delta` (`autoplay: false`).
  *     4. Accessible Desktop Flag Language Picker Popover (`[data-locale-picker]`)
@@ -22,6 +23,18 @@
   document.documentElement.setAttribute('data-js-ready', 'true');
 
   var LAMP_STORAGE_KEY = 'rs_pieralta_lamp_mode';
+  var SHARED_LOCALE_KEY = 'rs_valdaura_locale';
+
+  var VALID_SITE_LOCALES = {
+    'x-valdauran': 1,
+    'en-gb': 1,
+    'en-us': 1,
+    'en-ca': 1,
+    de: 1,
+    fr: 1,
+    'fr-ca': 1,
+    la: 1
+  };
 
   function getSavedLampMode() {
     try {
@@ -63,6 +76,144 @@
         setLampMode(ev.currentTarget.getAttribute('data-lamp-btn') || 'auto');
       });
     }
+  }
+
+  /* --------------------------------------------------------------------------
+   * 2. PERSISTENT LANGUAGE MEMORY & `.raggiesoft.com` CROSS-PORTAL SYNC
+   * --------------------------------------------------------------------------
+   * Checks the shared `.raggiesoft.com` cookie FIRST (so switching languages on
+   * `valdaura.raggiesoft.com` is immediately respected here on `pieralta`), and
+   * falls back to `localStorage` for offline or localhost preview sessions.
+   * -------------------------------------------------------------------------- */
+  function readCookieLocale() {
+    try {
+      var parts = (document.cookie || '').split(';');
+      for (var i = 0; i < parts.length; i++) {
+        var kv = parts[i].trim();
+        if (kv.indexOf(SHARED_LOCALE_KEY + '=') === 0) {
+          var val = decodeURIComponent(kv.slice(SHARED_LOCALE_KEY.length + 1)).toLowerCase();
+          if (VALID_SITE_LOCALES[val]) return val;
+        }
+      }
+    } catch (e) {
+      /* Safe fallback if cookies are disabled. */
+    }
+    return '';
+  }
+
+  function readSavedSiteLocale() {
+    var fromCookie = readCookieLocale();
+    if (fromCookie) return fromCookie;
+    try {
+      var fromStorage = (window.localStorage.getItem(SHARED_LOCALE_KEY) || '').toLowerCase();
+      if (VALID_SITE_LOCALES[fromStorage]) return fromStorage;
+    } catch (e) {
+      /* Safe fallback in private browsing modes. */
+    }
+    return '';
+  }
+
+  function writeSavedSiteLocale(code) {
+    var normalized = String(code || '').toLowerCase();
+    if (!VALID_SITE_LOCALES[normalized]) return;
+    try {
+      var host = (window.location.hostname || '').toLowerCase();
+      var isSharedDomain = host === 'raggiesoft.com' || host.slice(-15) === '.raggiesoft.com';
+      var domainAttr = isSharedDomain ? '; Domain=.raggiesoft.com' : '';
+      var secureAttr = window.location.protocol === 'https:' ? '; Secure' : '';
+      document.cookie =
+        SHARED_LOCALE_KEY +
+        '=' +
+        encodeURIComponent(normalized) +
+        domainAttr +
+        '; Path=/; Max-Age=31536000; SameSite=Lax' +
+        secureAttr;
+    } catch (e) {
+      /* Ignore cookie restrictions on file:// previews. */
+    }
+    try {
+      window.localStorage.setItem(SHARED_LOCALE_KEY, normalized);
+    } catch (e2) {
+      /* Ignore private-browsing storage limits. */
+    }
+  }
+
+  function localizePortalUrl(rawHref, preferredLocale) {
+    if (!rawHref || !preferredLocale || !VALID_SITE_LOCALES[preferredLocale]) return rawHref;
+    if (preferredLocale === 'x-valdauran') return rawHref;
+    try {
+      var u = new window.URL(rawHref, window.location.origin);
+      var h = u.hostname.toLowerCase();
+      if (h !== 'valdaura.raggiesoft.com' && h !== 'pieralta.raggiesoft.com') {
+        return rawHref;
+      }
+      var p = u.pathname || '/';
+      if (p.indexOf('/api/') === 0 || p.indexOf('/assets/') === 0 || p === '/sw.js' || p === '/404.html') {
+        return rawHref;
+      }
+      var seg = p.split('/')[1] || '';
+      if (VALID_SITE_LOCALES[seg.toLowerCase()]) {
+        return rawHref;
+      }
+      u.pathname = '/' + preferredLocale + (p === '/' ? '' : p);
+      return u.toString();
+    } catch (e) {
+      return rawHref;
+    }
+  }
+
+  function syncCrossPortalLinks() {
+    var explicitCode = (document.documentElement.getAttribute('data-site-locale') || '').toLowerCase();
+    var activeLocale = VALID_SITE_LOCALES[explicitCode] ? explicitCode : readSavedSiteLocale();
+    if (!activeLocale || activeLocale === 'x-valdauran') return;
+
+    var anchors = document.querySelectorAll(
+      'a[href^="https://valdaura.raggiesoft.com"], a[href^="https://pieralta.raggiesoft.com"]'
+    );
+    for (var i = 0; i < anchors.length; i++) {
+      var a = anchors[i];
+      if (a.hasAttribute('data-set-locale') || a.hasAttribute('data-switch-locale')) continue;
+      var cur = a.getAttribute('href') || '';
+      var next = localizePortalUrl(cur, activeLocale);
+      if (next && next !== cur) {
+        a.setAttribute('href', next);
+      }
+    }
+  }
+
+  function initSharedLocaleMemory() {
+    var explicitCode = (document.documentElement.getAttribute('data-site-locale') || '').toLowerCase();
+    if (VALID_SITE_LOCALES[explicitCode]) {
+      writeSavedSiteLocale(explicitCode);
+    } else {
+      var existing = readSavedSiteLocale();
+      if (existing) writeSavedSiteLocale(existing);
+    }
+
+    function recordChoiceFromEvent(ev) {
+      var link = ev.target && ev.target.closest ? ev.target.closest('[data-set-locale]') : null;
+      if (link) {
+        writeSavedSiteLocale(link.getAttribute('data-set-locale') || '');
+      }
+    }
+
+    document.addEventListener('click', recordChoiceFromEvent);
+    document.addEventListener('auxclick', recordChoiceFromEvent);
+
+    syncCrossPortalLinks();
+    window.addEventListener('load', syncCrossPortalLinks);
+    document.addEventListener('pointerover', function (ev) {
+      var a = ev.target && ev.target.closest ? ev.target.closest('a[href*="raggiesoft.com"]') : null;
+      if (a && !a.hasAttribute('data-set-locale') && !a.hasAttribute('data-switch-locale')) {
+        var explicitNow = (document.documentElement.getAttribute('data-site-locale') || '').toLowerCase();
+        var pref = VALID_SITE_LOCALES[explicitNow] ? explicitNow : readSavedSiteLocale();
+        if (pref && pref !== 'x-valdauran') {
+          var cur = a.getAttribute('href') || '';
+          var next = localizePortalUrl(cur, pref);
+          if (next && next !== cur) a.setAttribute('href', next);
+        }
+      }
+    });
   }
 
   function detectPreferredLocaleCode() {
@@ -294,6 +445,7 @@
   }
 
   initLampSwitcher();
+  initSharedLocaleMemory();
   initLocalePicker();
   initBrowserSwitchBanner();
   initCheckpointEraToggle();
