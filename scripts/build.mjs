@@ -1,0 +1,1012 @@
+#!/usr/bin/env node
+/**
+ * @license MIT
+ * ============================================================================
+ * READ-ALONG TEACHING OVERVIEW: scripts/build.mjs
+ * Property: https://pieralta.raggiesoft.com (Castèld de Pieralta Visitor Portal)
+ * ============================================================================
+ * PLAIN-ENGLISH PURPOSE (HOW THIS 7-LOCALE TOURIST & MUSEUM SSG WORKS):
+ *   Compiles `pieralta.raggiesoft.com` into 40 pre-rendered HTML5 routes +
+ *   `404.html`, `sitemap.xml`, `robots.txt`, IndexNow verification, and
+ *   `/api/sanctuary.json` inside `./dist/`:
+ *     - Bare root (`/`, `/visit`, `/castle-and-treasury`, `/sanctuary`,
+ *       `/checkpoint-delta`) opens `<body>` in 100% Native `Valdauràn` with
+ *       a one-click browser-matched flag switch banner AND clean English
+ *       OpenGraph social share cards in `<head>`!
+ *     - `/x-valdauran` (and subpages) serves 100% Native `Valdauràn` in BOTH
+ *       `<body>` AND `<head>` OpenGraph social cards!
+ *     - `/en-gb`, `/en-us`, `/en-ca`, `/de`, `/fr`, and `/fr-ca` serve full
+ *       localized `<body>` and localized `<head>` social cards!
+ * ============================================================================
+ */
+
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { FACTS, IMAGES, ORIGINS } from '../src/data/facts.mjs';
+import {
+  FLAG_SVGS,
+  LOCALE_DEFINITIONS,
+  LOCALES_BY_CODE
+} from '../src/locales/index.mjs';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const projectRoot = path.resolve(__dirname, '..');
+const srcRoot = path.join(projectRoot, 'src');
+const distRoot = path.join(projectRoot, 'dist');
+const localAssetsRoot = path.resolve(projectRoot, '../../../raggiesoft-assets');
+
+const SITE_ORIGIN = ORIGINS.pieralta;
+const CDN_ORIGIN = ORIGINS.assets;
+const INDEXNOW_KEY = '726167676965736f6674696e6465786e';
+const NETWORK_ASSET_VERSION = '20261212';
+const GA_MEASUREMENT_ID = 'G-P9RG9JVYB6';
+const BUILD_ISO_DATE = new Date().toISOString().slice(0, 10);
+
+const BANNED_CONSUMER_JARGON_REGEX =
+  /\b(?:AMD64|ARM64|x86_64|Inno\s+Setup|WebVTT|HUMAN_VERIFIED|Named\s+Pipes|Zero-Database|Flat-File|WCAG|Section\s+508|localStorage|prefers-color-scheme|Choose\s+Your\s+Own\s+Adventure|CYOA)\b|\.vtt\b/i;
+
+const BANNED_SPARKLE_REGEX =
+  /(?:\bph-(?:sparkles?|magic-wand)\b|\bfa-(?:[a-z0-9-]+-)?sparkles?\b|\bfa-stars\b|\bbi-stars\b|\blucide-sparkles?\b|\u2728)/u;
+
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function clampMetaText(raw, maxLen) {
+  const clean = String(raw ?? '').replace(/\s+/g, ' ').trim();
+  if (escapeHtml(clean).length <= maxLen) {
+    return clean;
+  }
+  let target = maxLen - 1;
+  while (target > 10) {
+    const sliced = clean.slice(0, target);
+    const lastSpace = sliced.lastIndexOf(' ');
+    const base = lastSpace > Math.floor(target * 0.55) ? sliced.slice(0, lastSpace) : sliced;
+    const candidate = `${base.replace(/[.,;:—–-\s]+$/, '')}…`;
+    if (escapeHtml(candidate).length <= maxLen) {
+      return candidate;
+    }
+    target -= 3;
+  }
+  return clean.slice(0, maxLen - 1) + '…';
+}
+
+function interpolateFacts(node, contextPath = 'root') {
+  if (typeof node === 'string') {
+    return node.replace(/\{([a-zA-Z0-9_]+)\}/g, (full, key) => {
+      if (!(key in FACTS)) {
+        throw new Error(`Unresolved placeholder "${full}" at ${contextPath}`);
+      }
+      return FACTS[key];
+    });
+  }
+  if (Array.isArray(node)) {
+    return node.map((item, idx) => interpolateFacts(item, `${contextPath}[${idx}]`));
+  }
+  if (typeof node === 'object' && node !== null) {
+    const out = {};
+    for (const [k, v] of Object.entries(node)) {
+      out[k] = interpolateFacts(v, `${contextPath}.${k}`);
+    }
+    return out;
+  }
+  return node;
+}
+
+function buildLocalizedHref(urlPrefix, routeSlug) {
+  if (!urlPrefix) {
+    return routeSlug === '/' ? '/' : routeSlug;
+  }
+  return routeSlug === '/' ? urlPrefix : `${urlPrefix}${routeSlug}`;
+}
+
+// ----------------------------------------------------------------------------
+// PAGE RENDERERS (`/`, `/visit`, `/castle-and-treasury`, `/sanctuary`, `/checkpoint-delta`)
+// ----------------------------------------------------------------------------
+function renderHomePage(t, urlPrefix) {
+  const factsHtml = t.home.quickFacts
+    .map(
+      (f) => `
+        <article class="stat-card">
+          <span class="stat-label">${escapeHtml(f.label)}</span>
+          <strong class="stat-value">${escapeHtml(f.value)}</strong>
+          <p class="stat-detail">${escapeHtml(f.detail)}</p>
+        </article>`
+    )
+    .join('');
+
+  const highlightImages = [
+    IMAGES.memorialLanterns,
+    IMAGES.tunnelAndHoistLift,
+    IMAGES.orchardResidence2003,
+    IMAGES.checkpoint2003
+  ];
+
+  const highlightsHtml = t.home.highlights
+    .map(
+      (h, idx) => `
+        <article class="castle-card">
+          <img src="${escapeHtml(highlightImages[idx] || IMAGES.casteldAerial)}" width="1200" height="675" loading="lazy" alt="${escapeHtml(h.title)}" />
+          <div class="castle-card-body">
+            <span class="section-kicker">${escapeHtml(h.kicker)}</span>
+            <h3 class="castle-card-title">${escapeHtml(h.title)}</h3>
+            <p>${escapeHtml(h.body)}</p>
+            <div class="cta-row" style="margin-top:auto;padding-top:0.5rem;">
+              <a class="btn-surface" href="${escapeHtml(buildLocalizedHref(urlPrefix, h.href))}">${escapeHtml(h.linkText)}</a>
+            </div>
+          </div>
+        </article>`
+    )
+    .join('');
+
+  return `
+    <section class="hero-castle" aria-labelledby="hero-heading">
+      <div>
+        <span class="eyebrow-badge">${escapeHtml(t.home.eyebrow)}</span>
+        <h1 id="hero-heading" class="hero-title">${escapeHtml(t.home.heroTitle)}</h1>
+        <p class="hero-lead">${escapeHtml(t.home.heroLead)}</p>
+        <div class="cta-row">
+          <a class="btn-brass" href="${escapeHtml(buildLocalizedHref(urlPrefix, '/visit'))}">${escapeHtml(t.home.ctaPlanVisit)}</a>
+          <a class="btn-outline-light" href="${escapeHtml(buildLocalizedHref(urlPrefix, '/castle-and-treasury'))}">${escapeHtml(t.home.ctaTreasury)}</a>
+          <a class="btn-outline-light" href="${escapeHtml(buildLocalizedHref(urlPrefix, '/checkpoint-delta'))}">${escapeHtml(t.home.ctaCheckpoint)}</a>
+        </div>
+      </div>
+      <figure class="hero-frame">
+        <img src="${escapeHtml(IMAGES.casteldAerial)}" width="1200" height="675" fetchpriority="high" alt="${escapeHtml(FACTS.castleName)} — Serene Alpine Forested Limestone Ridge" />
+        <figcaption>${escapeHtml(FACTS.castleName)} — ${escapeHtml(FACTS.castleAreaHa)} across a ${escapeHtml(FACTS.cliffHeightM)} Alpine limestone spur.</figcaption>
+      </figure>
+    </section>
+
+    <section class="section-block" aria-labelledby="quick-facts-heading">
+      <div class="section-header">
+        <h2 id="quick-facts-heading" class="section-title">${escapeHtml(t.home.quickFactsTitle)}</h2>
+      </div>
+      <div class="stats-grid">
+        ${factsHtml}
+      </div>
+    </section>
+
+    <section class="section-block" aria-labelledby="highlights-heading">
+      <div class="section-header">
+        <h2 id="highlights-heading" class="section-title">${escapeHtml(t.home.highlightsTitle)}</h2>
+      </div>
+      <div class="cards-grid-2">
+        ${highlightsHtml}
+      </div>
+    </section>
+
+    <section class="section-block" aria-labelledby="novel-companion-heading">
+      <div class="book-companion-panel">
+        <a href="${escapeHtml(ORIGINS.books)}/pieralta">
+          <img class="book-cover-thumb" src="${escapeHtml(IMAGES.bookCover2x3)}" width="848" height="1264" loading="lazy" alt="The Keys to Pieralta — A Novel by Michael Ragsdale" />
+        </a>
+        <div>
+          <span class="section-kicker">Ocean View Archives · Companion Novel &amp; Civic Portal</span>
+          <h2 id="novel-companion-heading" class="section-title" style="margin-bottom:0.4rem;">The Keys to Pieralta</h2>
+          <p style="color:var(--ink-secondary);margin:0 0 1rem;">${escapeHtml(t.meta.footerSummary)}</p>
+          <div class="cta-row">
+            <a class="btn-pine" href="${escapeHtml(ORIGINS.books)}/pieralta">${escapeHtml(t.nav.bookCta)}</a>
+            <a class="btn-surface" href="${escapeHtml(ORIGINS.valdaura)}">${escapeHtml(t.nav.republicCta)}</a>
+          </div>
+        </div>
+      </div>
+    </section>`;
+}
+
+function renderVisitPage(t) {
+  const seasonsHtml = t.visit.seasons
+    .map(
+      (s) => `
+        <article class="castle-card">
+          <div class="castle-card-body">
+            <span class="section-kicker">${escapeHtml(s.badge)}</span>
+            <h3 class="castle-card-title">${escapeHtml(s.heading)}</h3>
+            <p><strong>${escapeHtml(s.hours)}</strong></p>
+            <p>${escapeHtml(s.notes)}</p>
+          </div>
+        </article>`
+    )
+    .join('');
+
+  const arrivalHtml = t.visit.arrivalOptions
+    .map(
+      (opt) => `
+        <article class="castle-card">
+          <div class="castle-card-body">
+            <span class="section-kicker">${escapeHtml(opt.badge)}</span>
+            <h3 class="castle-card-title">${escapeHtml(opt.title)}</h3>
+            <strong class="stat-value" style="margin:0.15rem 0;">${escapeHtml(opt.price)}</strong>
+            <p>${escapeHtml(opt.summary)}</p>
+          </div>
+        </article>`
+    )
+    .join('');
+
+  return `
+    <section class="hero-castle" aria-labelledby="visit-heading">
+      <div>
+        <span class="eyebrow-badge">${escapeHtml(t.visit.eyebrow)}</span>
+        <h1 id="visit-heading" class="hero-title">${escapeHtml(t.visit.title)}</h1>
+        <p class="hero-lead">${escapeHtml(t.visit.lead)}</p>
+      </div>
+      <figure class="hero-frame">
+        <img src="${escapeHtml(IMAGES.memorialLanterns)}" width="1200" height="675" fetchpriority="high" alt="El Memoriàld de las Lanternas Scuras — Stop #1" />
+        <figcaption>El Memoriàld de las Lanternas Scuras — ${escapeHtml(FACTS.martyrLanternCount)} darkened bronze lanterns (${escapeHtml(FACTS.lanternHeightCm)}).</figcaption>
+      </figure>
+    </section>
+
+    <section class="section-block" aria-labelledby="stop-one-heading">
+      <div class="sanctuary-callout is-sacred">
+        <h2 id="stop-one-heading" class="section-title" style="font-size:1.45rem;">${escapeHtml(t.visit.stopOneTitle)}</h2>
+        <span class="sacred-inscription" lang="x-valdauran" translate="no" class="notranslate">${escapeHtml(t.visit.stopOneInscription)}</span>
+        <p style="margin:0;color:var(--ink-secondary);">${escapeHtml(t.visit.stopOneBody)}</p>
+      </div>
+    </section>
+
+    <section class="section-block" aria-labelledby="calendar-heading">
+      <div class="section-header">
+        <h2 id="calendar-heading" class="section-title">${escapeHtml(t.visit.calendarTitle)}</h2>
+      </div>
+      <div class="cards-grid-3">
+        ${seasonsHtml}
+      </div>
+    </section>
+
+    <section class="section-block" aria-labelledby="getting-here-heading">
+      <div class="section-header">
+        <h2 id="getting-here-heading" class="section-title">${escapeHtml(t.visit.gettingHereTitle)}</h2>
+        <p class="section-lead">${escapeHtml(t.visit.gettingHereLead)}</p>
+      </div>
+      <div class="cards-grid-2">
+        ${arrivalHtml}
+      </div>
+    </section>
+
+    <section class="section-block" aria-labelledby="dining-heading">
+      <div class="sanctuary-callout">
+        <h2 id="dining-heading" class="section-title" style="font-size:1.4rem;">${escapeHtml(t.visit.diningTitle)}</h2>
+        <p style="margin:0;color:var(--ink-secondary);">${escapeHtml(t.visit.diningBody)}</p>
+      </div>
+    </section>`;
+}
+
+function renderCastlePage(t) {
+  const erasHtml = t.castle.eras
+    .map(
+      (e) => `
+        <article class="castle-card">
+          <div class="castle-card-body">
+            <span class="section-kicker">${escapeHtml(e.era)}</span>
+            <h3 class="castle-card-title">${escapeHtml(e.heading)}</h3>
+            <p>${escapeHtml(e.body)}</p>
+          </div>
+        </article>`
+    )
+    .join('');
+
+  return `
+    <section class="hero-castle" aria-labelledby="castle-heading">
+      <div>
+        <span class="eyebrow-badge">${escapeHtml(t.castle.eyebrow)}</span>
+        <h1 id="castle-heading" class="hero-title">${escapeHtml(t.castle.title)}</h1>
+        <p class="hero-lead">${escapeHtml(t.castle.lead)}</p>
+      </div>
+      <figure class="hero-frame">
+        <img src="${escapeHtml(IMAGES.baileysAndKeep)}" width="1200" height="675" fetchpriority="high" alt="Stepped Gothic Baileys & Tor Granda High Keep at Castèld de Pieralta" />
+        <figcaption>La Cort Bassa, La Cort Mezana, La Cort Nòbla &amp; 11th-century Tor Granda.</figcaption>
+      </figure>
+    </section>
+
+    <section class="section-block" aria-labelledby="eras-heading">
+      <div class="section-header">
+        <h2 id="eras-heading" class="section-title">${escapeHtml(t.castle.erasTitle)}</h2>
+      </div>
+      <div class="cards-grid-2">
+        ${erasHtml}
+      </div>
+    </section>
+
+    <section class="section-block" aria-labelledby="hoist-heading">
+      <div class="cards-grid-2">
+        <article class="castle-card">
+          <img src="${escapeHtml(IMAGES.tunnelAndHoistLift)}" width="1200" height="675" loading="lazy" alt="Zero-Bolt 18 m Wine-Hoist Passenger Lift & Subterranean Limestone Tunnel" />
+          <div class="castle-card-body">
+            <h2 id="hoist-heading" class="castle-card-title">${escapeHtml(t.castle.hoistTitle)}</h2>
+            <p>${escapeHtml(t.castle.hoistBody)}</p>
+          </div>
+        </article>
+        <article class="castle-card">
+          <img src="${escapeHtml(IMAGES.renaissanceLibrary)}" width="1200" height="675" loading="lazy" alt="La Galaria del Tesòr & 15,000-Volume Renaissance Archive Library" />
+          <div class="castle-card-body">
+            <h2 class="castle-card-title">${escapeHtml(t.castle.treasuryTitle)}</h2>
+            <p>${escapeHtml(t.castle.treasuryBody)}</p>
+          </div>
+        </article>
+      </div>
+    </section>`;
+}
+
+function renderSanctuaryPage(t) {
+  const mondayItemsHtml = t.sanctuary.mondayFeatures
+    .map((item) => `<li>${escapeHtml(item)}</li>`)
+    .join('');
+
+  const wishItemsHtml = t.sanctuary.wishFeatures
+    .map((item) => `<li>${escapeHtml(item)}</li>`)
+    .join('');
+
+  return `
+    <section class="hero-castle" aria-labelledby="sanctuary-heading">
+      <div>
+        <span class="eyebrow-badge">${escapeHtml(t.sanctuary.eyebrow)}</span>
+        <h1 id="sanctuary-heading" class="hero-title">${escapeHtml(t.sanctuary.title)}</h1>
+        <p class="hero-lead">${escapeHtml(t.sanctuary.lead)}</p>
+      </div>
+      <figure class="hero-frame">
+        <img src="${escapeHtml(IMAGES.orchardResidence2003)}" width="1200" height="675" fetchpriority="high" alt="Rebuilt 2003 Alpine-Limestone Sanctuary Residence & Postern Orchard" />
+        <figcaption>Puorta Sempre Avièrta — step-free Alpine limestone sanctuary stewardship.</figcaption>
+      </figure>
+    </section>
+
+    <section class="section-block" aria-labelledby="monday-heading">
+      <div class="sanctuary-callout">
+        <span class="section-kicker">${escapeHtml(t.sanctuary.mondaySchedule)}</span>
+        <h2 id="monday-heading" class="section-title" style="font-size:1.45rem;">${escapeHtml(t.sanctuary.mondayTitle)}</h2>
+        <p style="margin:0;color:var(--ink-secondary);">${escapeHtml(t.sanctuary.mondayBody)}</p>
+        <ul class="feature-checklist">
+          ${mondayItemsHtml}
+        </ul>
+      </div>
+    </section>
+
+    <section class="section-block" aria-labelledby="wish-heading">
+      <div class="sanctuary-callout is-sacred">
+        <span class="section-kicker">${escapeHtml(t.sanctuary.wishBadge)}</span>
+        <h2 id="wish-heading" class="section-title" style="font-size:1.45rem;">${escapeHtml(t.sanctuary.wishTitle)}</h2>
+        <p style="margin:0;color:var(--ink-secondary);">${escapeHtml(t.sanctuary.wishBody)}</p>
+        <ul class="feature-checklist">
+          ${wishItemsHtml}
+        </ul>
+      </div>
+    </section>`;
+}
+
+function renderCheckpointPage(t) {
+  const exhibitsHtml = t.checkpoint.exhibits
+    .map(
+      (ex) => `
+        <article class="castle-card">
+          <div class="castle-card-body">
+            <span class="section-kicker">${escapeHtml(ex.kicker)}</span>
+            <h3 class="castle-card-title">${escapeHtml(ex.heading)}</h3>
+            <p>${escapeHtml(ex.body)}</p>
+          </div>
+        </article>`
+    )
+    .join('');
+
+  return `
+    <section class="hero-castle" aria-labelledby="checkpoint-heading">
+      <div>
+        <span class="eyebrow-badge">${escapeHtml(t.checkpoint.eyebrow)}</span>
+        <h1 id="checkpoint-heading" class="hero-title">${escapeHtml(t.checkpoint.title)}</h1>
+        <p class="hero-lead">${escapeHtml(t.checkpoint.lead)}</p>
+      </div>
+      <figure class="hero-frame">
+        <img src="${escapeHtml(IMAGES.checkpoint2003)}" width="1200" height="675" fetchpriority="high" alt="Checkpoint Delta 2003 Preserved Cold War Border Memorial Museum" />
+        <figcaption>Checkpoint Delta (Puorta d’Orient) — ${escapeHtml(FACTS.checkpointDistanceKm)} east of ${escapeHtml(FACTS.castleName)}.</figcaption>
+      </figure>
+    </section>
+
+    <div class="sanctuary-callout" role="note">
+      <p style="margin:0;color:var(--ink-secondary);font-size:0.92rem;"><strong>${escapeHtml(t.checkpoint.framingNote)}</strong></p>
+    </div>
+
+    <section class="section-block" aria-labelledby="era-toggle-heading">
+      <div class="era-comparison-box">
+        <h2 id="era-toggle-heading" class="section-title" style="font-size:1.4rem;margin-bottom:0.85rem;">${escapeHtml(t.checkpoint.toggleTitle)}</h2>
+        <div class="era-toggle-bar" role="group" aria-label="Checkpoint Delta historical era comparison">
+          <button type="button" class="btn-surface" data-era-btn="2003" aria-pressed="true">${escapeHtml(t.checkpoint.toggle2003Btn)}</button>
+          <button type="button" class="btn-surface" data-era-btn="1988" aria-pressed="false">${escapeHtml(t.checkpoint.toggle1988Btn)}</button>
+        </div>
+
+        <figure data-era-panel="2003" class="hero-frame" style="margin:0;">
+          <img src="${escapeHtml(IMAGES.checkpoint2003)}" width="1200" height="675" loading="lazy" alt="Checkpoint Delta in 2003 — Preserved Western Plaza & Step-Free Museum Pavilion" />
+          <figcaption>${escapeHtml(t.checkpoint.caption2003)}</figcaption>
+        </figure>
+
+        <figure data-era-panel="1988" class="hero-frame hidden" style="margin:0;">
+          <img src="${escapeHtml(IMAGES.checkpoint1988)}" width="1200" height="675" loading="lazy" alt="Checkpoint Delta in 1988 — Late Cold War Standoff Facing Brod nad Lesy" />
+          <figcaption>${escapeHtml(t.checkpoint.caption1988)}</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section-block" aria-labelledby="exhibits-heading">
+      <div class="section-header">
+        <h2 id="exhibits-heading" class="section-title">${escapeHtml(t.checkpoint.exhibitsTitle)}</h2>
+      </div>
+      <div class="cards-grid-2">
+        ${exhibitsHtml}
+      </div>
+    </section>
+
+    <section class="section-block" aria-labelledby="checkpoint-transit-heading">
+      <div class="sanctuary-callout">
+        <h2 id="checkpoint-transit-heading" class="section-title" style="font-size:1.35rem;">${escapeHtml(t.checkpoint.transitNoteTitle)}</h2>
+        <p style="margin:0;color:var(--ink-secondary);">${escapeHtml(t.checkpoint.transitNoteBody)}</p>
+      </div>
+    </section>`;
+}
+
+function renderNotFoundPage(t) {
+  return `
+    <section class="sanctuary-callout" style="margin-top:1.5rem;">
+      <span class="section-kicker">404 · Castèld de Pieralta</span>
+      <h1 class="section-title">Puorta Non Trovada — Gate Not Found</h1>
+      <p style="color:var(--ink-secondary);margin:0 0 1.15rem;">
+        Return to the Castèld de Pieralta sanctuary guide, Checkpoint Delta Museum, or Republica de Valdaura.
+      </p>
+      <div class="cta-row">
+        <a class="btn-pine" href="/">${escapeHtml(t.nav.home)}</a>
+        <a class="btn-surface" href="/en-gb">English (UK)</a>
+        <a class="btn-surface" href="/en-us">English (US)</a>
+        <a class="btn-surface" href="${escapeHtml(ORIGINS.valdaura)}">${escapeHtml(t.nav.republicCta)}</a>
+      </div>
+    </section>`;
+}
+
+// ----------------------------------------------------------------------------
+// SHARED MULTILINGUAL HTML5 SHELL
+// ----------------------------------------------------------------------------
+function renderDocumentShell({
+  localeDef,
+  urlPrefix,
+  routeSlug,
+  canonicalPath,
+  bodyLocale,
+  headSeoTitle,
+  headSeoDesc,
+  headOgLocale,
+  ogImage,
+  ogImageAlt,
+  showSwitchBanner,
+  robots = 'index, follow',
+  indexable = true,
+  jsonLdObject,
+  cssHref,
+  jsHref,
+  mainHtml
+}) {
+  const safeTitle = clampMetaText(headSeoTitle, 60);
+  const safeDesc = clampMetaText(headSeoDesc, 155);
+  const canonicalUrl = `${SITE_ORIGIN}${canonicalPath}`;
+
+  const translateAttrs = localeDef.suppressBrowserTranslate
+    ? ' translate="no" class="notranslate"'
+    : '';
+  const googleNoTranslateMeta = localeDef.suppressBrowserTranslate
+    ? '\n  <meta name="google" content="notranslate" />'
+    : '';
+
+  let hreflangLinksHtml = '';
+  if (indexable) {
+    const alternates = [
+      `<link rel="alternate" hreflang="x-default" href="${escapeHtml(`${SITE_ORIGIN}${buildLocalizedHref('', routeSlug)}`)}" />`,
+      ...LOCALE_DEFINITIONS.filter((d) => d.code !== 'x-valdauran').map(
+        (d) =>
+          `<link rel="alternate" hreflang="${escapeHtml(d.hreflang)}" href="${escapeHtml(`${SITE_ORIGIN}${buildLocalizedHref(d.urlPrefix, routeSlug)}`)}" />`
+      )
+    ];
+    hreflangLinksHtml = '\n  ' + alternates.join('\n  ');
+  }
+
+  const jsonLdHtml = jsonLdObject
+    ? `\n  <script type="application/ld+json">${JSON.stringify(jsonLdObject)}</script>`
+    : '';
+
+  const navRoutes = [
+    { slug: '/', label: bodyLocale.nav.home },
+    { slug: '/visit', label: bodyLocale.nav.visit },
+    { slug: '/castle-and-treasury', label: bodyLocale.nav.castle },
+    { slug: '/sanctuary', label: bodyLocale.nav.sanctuary },
+    { slug: '/checkpoint-delta', label: bodyLocale.nav.checkpoint }
+  ];
+
+  const navLinksHtml = navRoutes
+    .map((item) => {
+      const href = buildLocalizedHref(urlPrefix, item.slug);
+      const currentAttr = routeSlug === item.slug ? ' aria-current="page"' : '';
+      return `<li><a class="nav-pill" href="${escapeHtml(href)}"${currentAttr}>${escapeHtml(item.label)}</a></li>`;
+    })
+    .join('');
+
+  const flagPillsHtml = LOCALE_DEFINITIONS.map((def) => {
+    const targetPrefix = def.code === 'x-valdauran' && urlPrefix === '' ? '' : def.urlPrefix;
+    const targetHref =
+      def.code === 'x-valdauran' && urlPrefix !== '/x-valdauran'
+        ? buildLocalizedHref('/x-valdauran', routeSlug)
+        : buildLocalizedHref(targetPrefix, routeSlug);
+    const isCurrent = localeDef.code === def.code;
+    return `<a class="flag-pill" href="${escapeHtml(targetHref)}" lang="${escapeHtml(def.htmlLang)}" title="${escapeHtml(def.nativeName)}" aria-label="${escapeHtml(def.nativeName)}"${isCurrent ? ' aria-current="true"' : ''}>${FLAG_SVGS[def.code]}<span>${escapeHtml(def.shortCode)}</span></a>`;
+  }).join('');
+
+  const switchBannerHtml = showSwitchBanner
+    ? `
+  <aside class="valdauran-switch-banner" data-locale-switch-banner data-recommended-text="★" aria-label="Language switch">
+    <div class="valdauran-switch-inner">
+      <span><strong>Valdauràn</strong> — ${escapeHtml(bodyLocale.meta.switchBannerLabel)}</span>
+      <div class="switch-banner-flags">
+        ${LOCALE_DEFINITIONS.filter((d) => d.code !== 'x-valdauran')
+          .map(
+            (d) =>
+              `<a class="switch-flag-chip" data-switch-locale="${escapeHtml(d.code)}" href="${escapeHtml(buildLocalizedHref(d.urlPrefix, routeSlug))}" lang="${escapeHtml(d.htmlLang)}">${FLAG_SVGS[d.code]}<span>${escapeHtml(d.nativeName)}</span></a>`
+          )
+          .join('')}
+      </div>
+    </div>
+  </aside>`
+    : '';
+
+  return `<!DOCTYPE html>
+<html lang="${escapeHtml(localeDef.htmlLang)}"${translateAttrs} data-lamp-mode="auto">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />${googleNoTranslateMeta}
+  <title>${escapeHtml(safeTitle)}</title>
+  <meta name="description" content="${escapeHtml(safeDesc)}" />
+  <meta name="robots" content="${escapeHtml(robots)}" />
+  <link rel="canonical" href="${escapeHtml(canonicalUrl)}" />${hreflangLinksHtml}
+  <link rel="icon" type="image/svg+xml" href="${escapeHtml(IMAGES.pieraltaShieldSvg)}" />
+
+  <meta property="og:site_name" content="Castèld de Pieralta" />
+  <meta property="og:locale" content="${escapeHtml(headOgLocale)}" />
+  <meta property="og:logo" content="https://assets.raggiesoft.com/common/images/favicons/web-app-manifest-512x512.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="${escapeHtml(safeTitle)}" />
+  <meta property="og:description" content="${escapeHtml(safeDesc)}" />
+  <meta property="og:url" content="${escapeHtml(canonicalUrl)}" />
+  <meta property="og:image" content="${escapeHtml(ogImage)}" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="${escapeHtml(ogImageAlt)}" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="${escapeHtml(safeTitle)}" />
+  <meta name="twitter:description" content="${escapeHtml(safeDesc)}" />
+  <meta name="twitter:image" content="${escapeHtml(ogImage)}" />
+  <meta name="twitter:image:alt" content="${escapeHtml(ogImageAlt)}" />
+
+  <script>
+    (function () {
+      try {
+        var m = window.localStorage.getItem('rs_pieralta_lamp_mode');
+        if (m === 'light' || m === 'dark') {
+          document.documentElement.setAttribute('data-lamp-mode', m);
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="${CDN_ORIGIN}/common/css/raggiesoft-network.css?v=${NETWORK_ASSET_VERSION}" />
+  <link rel="stylesheet" href="${escapeHtml(cssHref)}" />${jsonLdHtml}
+  <script async src="https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', '${GA_MEASUREMENT_ID}', { anonymize_ip: true });
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <nav class="rs-network-bar" aria-label="RaggieSoft Ecosystem Network">
+    <div class="rs-network-bar-inner">
+      <span class="rs-network-label">RaggieSoft Network:</span>
+      <ul class="rs-network-links">
+        <li><a href="https://raggiesoft.com">🌐 Hub</a></li>
+        <li><a href="https://pieralta.raggiesoft.com" aria-current="page" class="is-active">🏰 Pieralta</a></li>
+        <li><a href="https://valdaura.raggiesoft.com">🏔️ Valdaura</a></li>
+        <li><a href="https://books.raggiesoft.com">📚 Books</a></li>
+        <li><a href="https://lore.raggiesoft.com">📖 Lore</a></li>
+        <li><a href="https://updates.raggiesoft.com">📰 Updates</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="fictional-guardrail-ribbon" role="note">
+    <div class="fictional-guardrail-inner">
+      <span><span class="fictional-guardrail-badge">Fiction</span>${escapeHtml(bodyLocale.meta.fictionalRibbon)}</span>
+      <a href="${escapeHtml(ORIGINS.books)}/pieralta">${escapeHtml(bodyLocale.nav.bookCta)} →</a>
+    </div>
+  </div>
+
+  <header class="site-header" data-theme="dark">
+    <div class="header-inner">
+      <a class="brand-link" href="${escapeHtml(buildLocalizedHref(urlPrefix, '/'))}">
+        <img class="brand-shield" src="${escapeHtml(IMAGES.pieraltaShieldSvg)}" width="30" height="35" alt="" aria-hidden="true" />
+        <span class="brand-text-group">
+          <span class="brand-title">${escapeHtml(bodyLocale.meta.siteName)}</span>
+          <span class="brand-subtitle">${escapeHtml(bodyLocale.meta.siteTagline)}</span>
+        </span>
+      </a>
+
+      <button
+        type="button"
+        class="rs-mobile-header-toggle"
+        data-rs-mobile-toggle
+        data-open-label="Open navigation menu"
+        data-close-label="Close navigation menu"
+        aria-expanded="false"
+        aria-controls="header-navigation-panel"
+        aria-label="Open navigation menu"
+      >
+        <svg class="rs-icon-bars" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+        <svg class="rs-icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+
+      <div id="header-navigation-panel" class="header-nav-panel" data-rs-collapsible="true">
+        <nav aria-label="Castle visitor navigation">
+          <ul class="primary-nav-list">
+            ${navLinksHtml}
+          </ul>
+        </nav>
+
+        <div class="locale-flag-bar" role="group" aria-label="Select language">
+          ${flagPillsHtml}
+        </div>
+
+        <div class="lamp-switcher" role="group" aria-label="Display lighting">
+          <button type="button" class="lamp-btn" data-lamp-btn="light" aria-pressed="false">${escapeHtml(bodyLocale.nav.lampLight)}</button>
+          <button type="button" class="lamp-btn" data-lamp-btn="auto" aria-pressed="true">${escapeHtml(bodyLocale.nav.lampAuto)}</button>
+          <button type="button" class="lamp-btn" data-lamp-btn="dark" aria-pressed="false">${escapeHtml(bodyLocale.nav.lampDark)}</button>
+        </div>
+      </div>
+    </div>
+  </header>${switchBannerHtml}
+
+  <main id="main-content" class="main-container" tabindex="-1">
+    ${mainHtml}
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong>${escapeHtml(bodyLocale.meta.siteName)} (pieralta.raggiesoft.com)</strong> — ${escapeHtml(bodyLocale.meta.footerSummary)}
+      </div>
+      <div class="count-locale-note">
+        ${escapeHtml(bodyLocale.meta.countLocaleBadge)}
+      </div>
+      <ul class="footer-links">
+        <li><a href="${escapeHtml(buildLocalizedHref(urlPrefix, '/'))}">${escapeHtml(bodyLocale.nav.home)}</a></li>
+        <li><a href="${escapeHtml(buildLocalizedHref(urlPrefix, '/visit'))}">${escapeHtml(bodyLocale.nav.visit)}</a></li>
+        <li><a href="${escapeHtml(buildLocalizedHref(urlPrefix, '/castle-and-treasury'))}">${escapeHtml(bodyLocale.nav.castle)}</a></li>
+        <li><a href="${escapeHtml(buildLocalizedHref(urlPrefix, '/sanctuary'))}">${escapeHtml(bodyLocale.nav.sanctuary)}</a></li>
+        <li><a href="${escapeHtml(buildLocalizedHref(urlPrefix, '/checkpoint-delta'))}">${escapeHtml(bodyLocale.nav.checkpoint)}</a></li>
+        <li><a href="${escapeHtml(ORIGINS.valdaura)}">${escapeHtml(bodyLocale.nav.republicCta)}</a></li>
+        <li><a href="${escapeHtml(ORIGINS.books)}/pieralta">${escapeHtml(bodyLocale.nav.bookCta)}</a></li>
+        <li><a href="https://raggiesoft.com">RaggieSoft Home</a></li>
+        <li><a href="https://raggiesoft.com/about/privacy">Privacy Policy</a></li>
+        <li><a href="https://raggiesoft.com/about/terms">Terms of Service</a></li>
+      </ul>
+      <p class="fictitious-disclaimer">
+        ${escapeHtml(bodyLocale.meta.fictitiousNotice)} (Commercial licensing via <a href="https://raggiesoft.com/raggiesoft-media/licensing/commercial">RaggieSoft Media</a>.)
+      </p>
+    </div>
+  </footer>
+
+  <script src="${escapeHtml(jsHref)}" defer></script>
+  <script src="${CDN_ORIGIN}/common/js/raggiesoft-network.js?v=${NETWORK_ASSET_VERSION}" defer></script>
+</body>
+</html>
+`;
+}
+
+function auditRenderedHtml(html, outFile) {
+  const visibleMarkup = html.replace(/<script[\s\S]*?<\/script>/gi, '');
+  const jargonMatch = visibleMarkup.match(BANNED_CONSUMER_JARGON_REGEX);
+  if (jargonMatch) {
+    throw new Error(`Consumer jargon "${jargonMatch[0]}" detected in ${outFile}`);
+  }
+  const sparkleMatch = html.match(BANNED_SPARKLE_REGEX);
+  if (sparkleMatch) {
+    throw new Error(`Forbidden sparkle glyph "${sparkleMatch[0]}" detected in ${outFile}`);
+  }
+  if (!html.includes('raggiesoft-network.css') || !html.includes('raggiesoft-network.js')) {
+    throw new Error(`Missing shared RaggieSoft network bar assets in ${outFile}`);
+  }
+  if (!html.includes('id="header-navigation-panel"')) {
+    throw new Error(`Missing single-hamburger #header-navigation-panel in ${outFile}`);
+  }
+}
+
+function buildSite() {
+  fs.rmSync(distRoot, { recursive: true, force: true });
+  fs.mkdirSync(path.join(distRoot, 'assets'), { recursive: true });
+  fs.mkdirSync(path.join(distRoot, 'api'), { recursive: true });
+
+  const rawCss = fs.readFileSync(path.join(srcRoot, 'styles.css'), 'utf8');
+  const rawJs = fs.readFileSync(path.join(srcRoot, 'client.js'), 'utf8');
+
+  const cssHash = crypto.createHash('sha256').update(rawCss).digest('hex').slice(0, 10);
+  const jsHash = crypto.createHash('sha256').update(rawJs).digest('hex').slice(0, 10);
+
+  const cssFileName = `styles.${cssHash}.css`;
+  const jsFileName = `client.${jsHash}.js`;
+  fs.writeFileSync(path.join(distRoot, 'assets', cssFileName), rawCss, 'utf8');
+  fs.writeFileSync(path.join(distRoot, 'assets', jsFileName), rawJs, 'utf8');
+
+  const cssHref = `/assets/${cssFileName}`;
+  const jsHref = `/assets/${jsFileName}`;
+
+  const interpolatedLocales = {};
+  for (const [code, tree] of Object.entries(LOCALES_BY_CODE)) {
+    interpolatedLocales[code] = interpolateFacts(tree, code);
+  }
+
+  const enGb = interpolatedLocales['en-gb'];
+  const xValdauranDef = LOCALE_DEFINITIONS.find((d) => d.code === 'x-valdauran');
+
+  const renderTargets = [
+    {
+      urlPrefix: '',
+      localeDef: xValdauranDef,
+      bodyLocale: interpolatedLocales['x-valdauran'],
+      headLocale: enGb,
+      headOgLocale: 'en_GB',
+      showSwitchBanner: true
+    },
+    ...LOCALE_DEFINITIONS.map((def) => ({
+      urlPrefix: def.urlPrefix,
+      localeDef: def,
+      bodyLocale: interpolatedLocales[def.code],
+      headLocale: interpolatedLocales[def.code],
+      headOgLocale: def.ogLocale,
+      showSwitchBanner: def.code === 'x-valdauran'
+    }))
+  ];
+
+  const routeSpecs = [
+    {
+      slug: '/',
+      sectionKey: 'home',
+      ogImage: IMAGES.ogHome,
+      ogImageAlt: 'Castèld de Pieralta — Europe’s Best-Preserved Medieval Sanctuary Fortress',
+      renderFn: (t, prefix) => renderHomePage(t, prefix)
+    },
+    {
+      slug: '/visit',
+      sectionKey: 'visit',
+      ogImage: IMAGES.ogHome,
+      ogImageAlt: 'Plan Your Visit to Castèld de Pieralta — Stop #1 Sacred Decorum & Free Route C1 Shuttle',
+      renderFn: (t) => renderVisitPage(t)
+    },
+    {
+      slug: '/castle-and-treasury',
+      sectionKey: 'castle',
+      ogImage: IMAGES.ogHome,
+      ogImageAlt: 'Five Architectural Eras, 18 m Wine-Hoist Lift & La Galaria del Tesòr',
+      renderFn: (t) => renderCastlePage(t)
+    },
+    {
+      slug: '/sanctuary',
+      sectionKey: 'sanctuary',
+      ogImage: IMAGES.ogHome,
+      ogImageAlt: 'El Diluns Sensa Barreras (Barrier-Free Mondays) & Fondaziòn Estèla d’Aur Wishes',
+      renderFn: (t) => renderSanctuaryPage(t)
+    },
+    {
+      slug: '/checkpoint-delta',
+      sectionKey: 'checkpoint',
+      ogImage: IMAGES.ogCheckpoint,
+      ogImageAlt: 'Checkpoint Delta Cold War Border Memorial Museum & Preserve — Operated by Castèld de Pieralta',
+      renderFn: (t) => renderCheckpointPage(t)
+    }
+  ];
+
+  const sitemapUrls = [];
+
+  for (const target of renderTargets) {
+    for (const route of routeSpecs) {
+      const canonicalPath = buildLocalizedHref(target.urlPrefix, route.slug);
+      const outFile =
+        canonicalPath === '/'
+          ? 'index.html'
+          : `${canonicalPath.replace(/^\//, '')}/index.html`;
+
+      const headSection = target.headLocale[route.sectionKey];
+      const mainHtml = route.renderFn(target.bodyLocale, target.urlPrefix);
+
+      const jsonLdObject =
+        route.slug === '/'
+          ? {
+              '@context': 'https://schema.org',
+              '@type': 'TouristAttraction',
+              name: target.headLocale.meta.siteName,
+              url: `${SITE_ORIGIN}${canonicalPath}`,
+              inLanguage: target.localeDef.htmlLang,
+              isAccessibleForFree: false,
+              publicAccess: true,
+              description: clampMetaText(headSection.seoDesc, 155)
+            }
+          : {
+              '@context': 'https://schema.org',
+              '@type': 'WebPage',
+              name: clampMetaText(headSection.seoTitle, 60),
+              url: `${SITE_ORIGIN}${canonicalPath}`,
+              inLanguage: target.localeDef.htmlLang
+            };
+
+      const html = renderDocumentShell({
+        localeDef: target.localeDef,
+        urlPrefix: target.urlPrefix,
+        routeSlug: route.slug,
+        canonicalPath,
+        bodyLocale: target.bodyLocale,
+        headSeoTitle: headSection.seoTitle,
+        headSeoDesc: headSection.seoDesc,
+        headOgLocale: target.headOgLocale,
+        ogImage: route.ogImage,
+        ogImageAlt: route.ogImageAlt,
+        showSwitchBanner: target.showSwitchBanner,
+        jsonLdObject,
+        cssHref,
+        jsHref,
+        mainHtml
+      });
+
+      auditRenderedHtml(html, outFile);
+
+      const fullOut = path.join(distRoot, outFile);
+      fs.mkdirSync(path.dirname(fullOut), { recursive: true });
+      fs.writeFileSync(fullOut, html, 'utf8');
+      sitemapUrls.push(`${SITE_ORIGIN}${canonicalPath}`);
+    }
+  }
+
+  const notFoundHtml = renderDocumentShell({
+    localeDef: xValdauranDef,
+    urlPrefix: '',
+    routeSlug: '',
+    canonicalPath: '/404.html',
+    bodyLocale: interpolatedLocales['x-valdauran'],
+    headSeoTitle: '404 — Castèld de Pieralta',
+    headSeoDesc: 'Page not found on pieralta.raggiesoft.com.',
+    headOgLocale: 'en_GB',
+    ogImage: IMAGES.ogHome,
+    ogImageAlt: 'Castèld de Pieralta',
+    showSwitchBanner: true,
+    robots: 'noindex, follow',
+    indexable: false,
+    jsonLdObject: null,
+    cssHref,
+    jsHref,
+    mainHtml: renderNotFoundPage(interpolatedLocales['x-valdauran'])
+  });
+  auditRenderedHtml(notFoundHtml, '404.html');
+  fs.writeFileSync(path.join(distRoot, '404.html'), notFoundHtml, 'utf8');
+
+  const apiPayload = {
+    portal: SITE_ORIGIN,
+    sisterRepublicPortal: ORIGINS.valdaura,
+    novelUrl: `${ORIGINS.books}/pieralta`,
+    steward: FACTS.countFullTitle,
+    smokeFreeSanctuary: true,
+    facts: FACTS,
+    locales: LOCALE_DEFINITIONS.map((d) => ({
+      code: d.code,
+      nativeName: d.nativeName,
+      urlPrefix: d.urlPrefix,
+      officialStatus: d.officialStatus
+    }))
+  };
+  fs.writeFileSync(
+    path.join(distRoot, 'api', 'sanctuary.json'),
+    JSON.stringify(apiPayload, null, 2) + '\n',
+    'utf8'
+  );
+
+  const sitemapXml =
+    `<?xml version="1.0" encoding="UTF-8"?>\n` +
+    `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+    sitemapUrls
+      .map((loc) => `  <url>\n    <loc>${escapeHtml(loc)}</loc>\n    <lastmod>${BUILD_ISO_DATE}</lastmod>\n  </url>`)
+      .join('\n') +
+    `\n</urlset>\n`;
+  fs.writeFileSync(path.join(distRoot, 'sitemap.xml'), sitemapXml, 'utf8');
+
+  const robotsTxt = [
+    '# Castèld de Pieralta Sanctuary & Checkpoint Delta Museum Portal (https://pieralta.raggiesoft.com)',
+    'User-agent: *',
+    'Allow: /',
+    '',
+    `Sitemap: ${SITE_ORIGIN}/sitemap.xml`,
+    ''
+  ].join('\n');
+  fs.writeFileSync(path.join(distRoot, 'robots.txt'), robotsTxt, 'utf8');
+  fs.writeFileSync(path.join(distRoot, `${INDEXNOW_KEY}.txt`), INDEXNOW_KEY, 'utf8');
+
+  console.log(
+    `🏰 [pieralta.raggiesoft.com] Built ${sitemapUrls.length} multilingual routes (bare Valdauràn root + 7 explicit locale trees) into ${distRoot}`
+  );
+}
+
+function startPreviewServer() {
+  const port = Number(process.env.PORT || 4330);
+  const mimeTypes = {
+    '.html': 'text/html; charset=utf-8',
+    '.css': 'text/css; charset=utf-8',
+    '.js': 'application/javascript; charset=utf-8',
+    '.json': 'application/json; charset=utf-8',
+    '.xml': 'application/xml; charset=utf-8',
+    '.txt': 'text/plain; charset=utf-8',
+    '.svg': 'image/svg+xml',
+    '.jpg': 'image/jpeg',
+    '.png': 'image/png'
+  };
+
+  const server = http.createServer((req, res) => {
+    const cleanPath = decodeURIComponent((req.url || '/').split('?')[0]);
+
+    if (cleanPath.startsWith('/__local-assets/')) {
+      const relAsset = cleanPath.replace(/^\/__local-assets\//, '');
+      const localFile = path.join(localAssetsRoot, relAsset);
+      if (localFile.startsWith(localAssetsRoot) && fs.existsSync(localFile) && fs.statSync(localFile).isFile()) {
+        const ext = path.extname(localFile).toLowerCase();
+        res.writeHead(200, { 'Content-Type': mimeTypes[ext] || 'application/octet-stream' });
+        res.end(fs.readFileSync(localFile));
+        return;
+      }
+    }
+
+    const candidates = [
+      path.join(distRoot, cleanPath),
+      path.join(distRoot, `${cleanPath}.html`),
+      path.join(distRoot, cleanPath, 'index.html')
+    ];
+    for (const candidate of candidates) {
+      if (candidate.startsWith(distRoot) && fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
+        const ext = path.extname(candidate).toLowerCase();
+        let body = fs.readFileSync(candidate);
+        if (ext === '.html' && fs.existsSync(localAssetsRoot)) {
+          body = Buffer.from(
+            body.toString('utf8').replace(/https:\/\/assets\.raggiesoft\.com\//g, '/__local-assets/'),
+            'utf8'
+          );
+        }
+        res.writeHead(200, { 'Content-Type': mimeTypes[ext] || 'application/octet-stream' });
+        res.end(body);
+        return;
+      }
+    }
+    res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
+    res.end(fs.readFileSync(path.join(distRoot, '404.html')));
+  });
+
+  server.listen(port, '127.0.0.1', () => {
+    console.log(`🏰 Previewing Castèld de Pieralta at http://127.0.0.1:${port}`);
+  });
+}
+
+buildSite();
+if (process.argv.includes('--serve')) {
+  startPreviewServer();
+}

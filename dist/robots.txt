@@ -1,0 +1,5 @@
+# Castèld de Pieralta Sanctuary & Checkpoint Delta Museum Portal (https://pieralta.raggiesoft.com)
+User-agent: *
+Allow: /
+
+Sitemap: https://pieralta.raggiesoft.com/sitemap.xml

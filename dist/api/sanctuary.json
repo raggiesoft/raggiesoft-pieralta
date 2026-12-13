@@ -1,0 +1,97 @@
+{
+  "portal": "https://pieralta.raggiesoft.com",
+  "sisterRepublicPortal": "https://valdaura.raggiesoft.com",
+  "novelUrl": "https://books.raggiesoft.com/pieralta",
+  "steward": "Cuont Benedìt Pier de Valbrun",
+  "smokeFreeSanctuary": true,
+  "facts": {
+    "castleName": "Castèld de Pieralta",
+    "republicName": "Republica de Valdaura",
+    "countFullTitle": "Cuont Benedìt Pier de Valbrun",
+    "wishFoundationName": "Fondaziòn Estèla d’Aur",
+    "capitalStation": "Puont-Aurel Central",
+    "villageStation": "Gara de Pieralta-Vald",
+    "borderStation": "Gara de Puorta d’Orient",
+    "castleAreaHa": "7.2 ha",
+    "ridgeLengthM": "750 m",
+    "cliffHeightM": "70 m",
+    "goldenBullYear": "1274",
+    "revolutionYear": "1888",
+    "martyrLanternCount": "46",
+    "shelteredChildrenCount": "214",
+    "lanternHeightCm": "75–110 cm",
+    "article7FineEur": "€500",
+    "tpvFareEur": "€0",
+    "remoteParkingEur": "€25",
+    "mainSeasonSpan": "1 Apr – 2 Nov",
+    "mainSeasonHours": "09:00–17:30",
+    "winterLockupSpan": "24 Dec – 31 Mar",
+    "barrierFreeHours": "10:00–15:00",
+    "adventSensoryHours": "14:00–18:30",
+    "sensoryHourlyCap": "15–20",
+    "hoistHeightM": "18 m",
+    "hoistShaftSizeM": "2.4 m × 2.4 m",
+    "vitrineHeightCm": "75 cm",
+    "aisleWidthM": "2.0 m",
+    "vaultSealedYear": "1938",
+    "vaultChestCount": "42",
+    "libraryVolumes": "15,000",
+    "curtainTowerCount": "12",
+    "routeC1Hours": "05:30–00:45",
+    "routeC1WeekendEnd": "01:45",
+    "routeC1RideMin": "6–7 min",
+    "capitalTrainMin": "18–20 min",
+    "checkpointDistanceKm": "1.5 km",
+    "preservedPlazaHa": "3.2 ha",
+    "formerEasternComplexHa": "28 ha",
+    "ghostVillagesCount": "60+",
+    "falseBorderZone": "500 m – 1.5 km",
+    "tankStandOffM": "40 m",
+    "railCageWaitMin": "90 min",
+    "chernobylDetectDate": "27–28 Apr 1986"
+  },
+  "locales": [
+    {
+      "code": "x-valdauran",
+      "nativeName": "Valdauràn",
+      "urlPrefix": "/x-valdauran",
+      "officialStatus": "official"
+    },
+    {
+      "code": "en-gb",
+      "nativeName": "English (UK)",
+      "urlPrefix": "/en-gb",
+      "officialStatus": "official"
+    },
+    {
+      "code": "de",
+      "nativeName": "Deutsch",
+      "urlPrefix": "/de",
+      "officialStatus": "official"
+    },
+    {
+      "code": "fr",
+      "nativeName": "Français",
+      "urlPrefix": "/fr",
+      "officialStatus": "official"
+    },
+    {
+      "code": "en-us",
+      "nativeName": "English (US)",
+      "urlPrefix": "/en-us",
+      "officialStatus": "count-guest"
+    },
+    {
+      "code": "en-ca",
+      "nativeName": "English (CA)",
+      "urlPrefix": "/en-ca",
+      "officialStatus": "count-guest"
+    },
+    {
+      "code": "fr-ca",
+      "nativeName": "Français (CA)",
+      "urlPrefix": "/fr-ca",
+      "officialStatus": "count-guest"
+    }
+  ]
+}

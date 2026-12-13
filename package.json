@@ -1,0 +1,14 @@
+{
+  "name": "raggiesoft-pieralta",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Castèld de Pieralta (pieralta.raggiesoft.com) — Official 7-locale tourist-attraction, accessible sanctuary, La Galaria del Tesòr, Barrier-Free Mondays, and Checkpoint Delta Cold War Museum portal for The Keys to Pieralta.",
+  "author": "Michael P. Ragsdale (https://raggiesoft.com)",
+  "license": "MIT",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs --serve",
+    "preview": "node scripts/build.mjs --serve"
+  }
+}
