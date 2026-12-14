@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="la" data-lamp-mode="auto" data-site-locale="la">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Para Adventum, Lex Stationis I et Autoraeda C1 Gratuita</title>
+  <meta name="description" content="Horae annuae, silentium necessarium ad El Memoriàld, autoraedae gratuitae TPV C1 contra €25 stationem autocinetorum, et Oecus Pistrini." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://pieralta.raggiesoft.com/visit" />
+  <link rel="alternate" hreflang="x-default" href="https://pieralta.raggiesoft.com/visit" />
+  <link rel="alternate" hreflang="x-default" href="https://pieralta.raggiesoft.com/visit?lang=x-valdauran" />
+  <link rel="alternate" hreflang="en-GB" href="https://pieralta.raggiesoft.com/visit?lang=en-gb" />
+  <link rel="alternate" hreflang="de" href="https://pieralta.raggiesoft.com/visit?lang=de" />
+  <link rel="alternate" hreflang="fr-FR" href="https://pieralta.raggiesoft.com/visit?lang=fr" />
+  <link rel="alternate" hreflang="en-US" href="https://pieralta.raggiesoft.com/visit?lang=en-us" />
+  <link rel="alternate" hreflang="en-CA" href="https://pieralta.raggiesoft.com/visit?lang=en-ca" />
+  <link rel="alternate" hreflang="fr-CA" href="https://pieralta.raggiesoft.com/visit?lang=fr-ca" />
+  <link rel="alternate" hreflang="la" href="https://pieralta.raggiesoft.com/visit?lang=la" />
+  <link rel="icon" type="image/svg+xml" href="https://assets.raggiesoft.com/raggiesoft-valdaura/images/pieralta-sanctuary-shield.svg" />
+
+  <meta property="og:site_name" content="Castèld de Pieralta" />
+  <meta property="og:locale" content="la_IT" />
+  <meta property="og:logo" content="https://assets.raggiesoft.com/common/images/favicons/web-app-manifest-512x512.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Para Adventum, Lex Stationis I et Autoraeda C1 Gratuita" />
+  <meta property="og:description" content="Horae annuae, silentium necessarium ad El Memoriàld, autoraedae gratuitae TPV C1 contra €25 stationem autocinetorum, et Oecus Pistrini." />
+  <meta property="og:url" content="https://pieralta.raggiesoft.com/visit" />
+  <meta property="og:image" content="https://assets.raggiesoft.com/raggiesoft-valdaura/images/og/pieralta-home.jpg" />
+  <meta property="og:image:secure_url" content="https://assets.raggiesoft.com/raggiesoft-valdaura/images/og/pieralta-home.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Plan Your Visit to Castèld de Pieralta — Stop #1 Sacred Decorum &amp; Free Route C1 Shuttle" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Para Adventum, Lex Stationis I et Autoraeda C1 Gratuita" />
+  <meta name="twitter:description" content="Horae annuae, silentium necessarium ad El Memoriàld, autoraedae gratuitae TPV C1 contra €25 stationem autocinetorum, et Oecus Pistrini." />
+  <meta name="twitter:image" content="https://assets.raggiesoft.com/raggiesoft-valdaura/images/og/pieralta-home.jpg" />
+  <meta name="twitter:image:alt" content="Plan Your Visit to Castèld de Pieralta — Stop #1 Sacred Decorum &amp; Free Route C1 Shuttle" />
+
+  <script>
+    (function () {
+      var LOCALE_KEY = 'rs_valdaura_locale';
+      var PORTAL_VALID = { 'x-valdauran': 1, 'en-gb': 1, 'en-us': 1, 'en-ca': 1, de: 1, fr: 1, 'fr-ca': 1, la: 1 };
+      var NETWORK_VALID = { 'x-valdauran': 1, 'en-gb': 1, 'en-us': 1, 'en-ca': 1, de: 1, fr: 1, 'fr-ca': 1, cs: 1, la: 1 };
+      var EXPLICIT = "la";
+      var ROUTE_SLUG = "/visit";
+      var IS_INDEXABLE = true;
+
+      try {
+        var curHost = (window.location.hostname || '').toLowerCase();
+        if (curHost.slice(-15) === '.raggiesoft.com') {
+          document.cookie = LOCALE_KEY + '=; Path=/; Max-Age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+          document.cookie = LOCALE_KEY + '=; Path=/; Max-Age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT; Secure';
+        }
+      } catch (e0) {}
+
+      function readCookieLocale() {
+        try {
+          var parts = (document.cookie || '').split(';');
+          for (var i = 0; i < parts.length; i++) {
+            var kv = parts[i].trim();
+            if (kv.indexOf(LOCALE_KEY + '=') === 0) {
+              var val = decodeURIComponent(kv.slice(LOCALE_KEY.length + 1)).toLowerCase();
+              if (NETWORK_VALID[val]) return val;
+            }
+          }
+        } catch (e) {}
+        return '';
+      }
+
+      function readSavedLocale() {
+        var fromCookie = readCookieLocale();
+        if (fromCookie) return fromCookie;
+        try {
+          var fromStorage = (window.localStorage.getItem(LOCALE_KEY) || '').toLowerCase();
+          if (NETWORK_VALID[fromStorage]) return fromStorage;
+        } catch (e) {}
+        return '';
+      }
+
+      function writeSavedLocale(code) {
+        if (!NETWORK_VALID[code]) return;
+        try {
+          var host = (window.location.hostname || '').toLowerCase();
+          var isShared = host === 'raggiesoft.com' || host.slice(-15) === '.raggiesoft.com';
+          var dom = isShared ? '; Domain=.raggiesoft.com' : '';
+          var sec = window.location.protocol === 'https:' ? '; Secure' : '';
+          document.cookie = LOCALE_KEY + '=' + encodeURIComponent(code) + dom + '; Path=/; Max-Age=31536000; SameSite=Lax' + sec;
+        } catch (e) {}
+        try {
+          window.localStorage.setItem(LOCALE_KEY, code);
+        } catch (e2) {}
+      }
+
+      try {
+        var m = window.localStorage.getItem('rs_pieralta_lamp_mode');
+        if (m === 'light' || m === 'dark') {
+          document.documentElement.setAttribute('data-lamp-mode', m);
+        }
+      } catch (e3) {}
+
+      var requestedLang = '';
+      var cleanSearch = window.location.search || '';
+      try {
+        if (cleanSearch) {
+          var sp = new window.URLSearchParams(cleanSearch);
+          var ql = (sp.get('lang') || sp.get('locale') || '').toLowerCase();
+          if (NETWORK_VALID[ql]) {
+            requestedLang = ql;
+            sp.delete('lang');
+            sp.delete('locale');
+            var rem = sp.toString();
+            cleanSearch = rem ? ('?' + rem) : '';
+          }
+        }
+      } catch (e4) {}
+
+      if (requestedLang) {
+        writeSavedLocale(requestedLang);
+        if (window.history && typeof window.history.replaceState === 'function') {
+          window.history.replaceState(null, '', window.location.pathname + cleanSearch + (window.location.hash || ''));
+        }
+        if (IS_INDEXABLE && PORTAL_VALID[requestedLang] && (EXPLICIT !== requestedLang || false)) {
+          window.location.reload();
+        }
+        return;
+      }
+
+      var saved = readSavedLocale();
+      if (saved && NETWORK_VALID[saved]) {
+        writeSavedLocale(saved);
+        if (IS_INDEXABLE && PORTAL_VALID[saved] && (EXPLICIT !== saved || (false && saved === 'x-valdauran'))) {
+          try {
+            var guardKey = 'rs_pieralta_sync_' + saved + '_' + window.location.pathname;
+            if (!window.sessionStorage.getItem(guardKey)) {
+              window.sessionStorage.setItem(guardKey, '1');
+              window.location.reload();
+              return;
+            }
+          } catch (e5) {}
+        } else {
+          try {
+            window.sessionStorage.removeItem('rs_pieralta_sync_' + saved + '_' + window.location.pathname);
+          } catch (e6) {}
+        }
+      }
+    })();
+  </script>
+
+  <link rel="stylesheet" href="https://assets.raggiesoft.com/common/css/raggiesoft-network.css?v=20261213g" />
+  <link rel="stylesheet" href="/assets/styles.12d05814db.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Para Adventum, Lex Stationis I et Autoraeda C1 Gratuita","url":"https://pieralta.raggiesoft.com/visit","inLanguage":"la"}</script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-P9RG9JVYB6"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    (function () {
+      var cfg = { anonymize_ip: true };
+      var socialEvt = null;
+      try {
+        var u = new URL(window.location.href);
+        var sp = u.searchParams;
+        var ref = (document.referrer || '').toLowerCase();
+        var fbSrc = ref.indexOf('instagram.com') !== -1 ? 'instagram' : (ref.indexOf('threads.net') !== -1 ? 'threads' : 'facebook');
+        var clickMap = [['fbclid', fbSrc, 'social'], ['mibextid', 'facebook', 'social'], ['sfnsn', 'facebook', 'social'], ['fb_source', 'facebook', 'social'], ['fb_ref', 'facebook', 'social'], ['igshid', 'instagram', 'social'], ['igsh', 'instagram', 'social'], ['ttclid', 'tiktok', 'social'], ['li_fat_id', 'linkedin', 'social'], ['twclid', 'x', 'social'], ['rdt_cid', 'reddit', 'social'], ['msclkid', 'bing', 'cpc']];
+        for (var i = 0; i < clickMap.length; i++) {
+          if (sp.has(clickMap[i][0])) {
+            if (!sp.has('utm_source')) cfg.campaign_source = clickMap[i][1];
+            if (!sp.has('utm_medium')) cfg.campaign_medium = clickMap[i][2];
+            if (!sp.has('utm_campaign')) cfg.campaign_name = clickMap[i][1] + '_share';
+            socialEvt = { social_network: clickMap[i][1], click_id_param: clickMap[i][0], landing_path: u.pathname || '/' };
+            break;
+          }
+        }
+        var noiseKeys = ['fbclid', 'mibextid', 'sfnsn', 'fb_action_ids', 'fb_action_types', 'fb_source', 'fb_ref', 'igshid', 'igsh', 'ttclid', 'li_fat_id', 'twclid', 'rdt_cid', 'msclkid'];
+        var stripped = false;
+        for (var j = 0; j < noiseKeys.length; j++) { if (sp.has(noiseKeys[j])) { sp.delete(noiseKeys[j]); stripped = true; } }
+        if (stripped) {
+          var cleanQuery = sp.toString();
+          var cleanRel = u.pathname + (cleanQuery ? '?' + cleanQuery : '') + u.hash;
+          cfg.page_location = u.origin + cleanRel;
+          var cleanBar = function () { try { if (window.history && typeof window.history.replaceState === 'function') window.history.replaceState(window.history.state, '', cleanRel); } catch (e2) {} };
+          if (document.readyState === 'complete') cleanBar(); else window.addEventListener('load', cleanBar, { once: true });
+        }
+      } catch (e) {}
+      gtag('config', 'G-P9RG9JVYB6', cfg);
+      if (socialEvt) gtag('event', 'social_click_arrival', socialEvt);
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <nav class="rs-network-bar" aria-label="RaggieSoft Ecosystem Network">
+    <div class="rs-network-bar-inner">
+      <span class="rs-network-label">RaggieSoft Network:</span>
+      <ul class="rs-network-links">
+        <li><a href="https://raggiesoft.com">🌐 Hub</a></li>
+        <li><a href="https://pieralta.raggiesoft.com" aria-current="page" class="is-active">🏰 Pieralta</a></li>
+        <li><a href="https://valdaura.raggiesoft.com">🏔️ Valdaura</a></li>
+        <li><a href="https://books.raggiesoft.com">📚 Books</a></li>
+        <li><a href="https://lore.raggiesoft.com">📖 Lore</a></li>
+        <li><a href="https://updates.raggiesoft.com">📰 Updates</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="fictional-guardrail-ribbon" role="note">
+    <div class="fictional-guardrail-inner">
+      <span><span class="fictional-guardrail-badge">Fiction</span>Portalis Peregrinatorum Fictus — Castèld de Pieralta, Republica de Valdaura, et Checkpoint Delta sunt loca ficta ex fabula The Keys to Pieralta ab auctore Michaele Ragsdale scripta (historiam Europaeam veram docendi causa reverenter memorans).</span>
+      <a href="https://books.raggiesoft.com/pieralta">Lege Fabulam →</a>
+    </div>
+  </div>
+
+  <header class="site-header" data-theme="dark">
+    <div class="header-inner">
+      <a class="brand-link" href="/">
+        <img class="brand-shield" src="https://assets.raggiesoft.com/raggiesoft-valdaura/images/pieralta-sanctuary-shield.svg" width="24" height="28" alt="" aria-hidden="true" />
+        <span class="brand-title">Castèld de Pieralta</span>
+      </a>
+
+      <button
+        type="button"
+        class="rs-mobile-header-toggle"
+        data-rs-mobile-toggle
+        data-open-label="Open navigation menu"
+        data-close-label="Close navigation menu"
+        aria-expanded="false"
+        aria-controls="header-navigation-panel"
+        aria-label="Open navigation menu"
+      >
+        <svg class="rs-icon-bars" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+        <svg class="rs-icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+
+      <div id="header-navigation-panel" class="header-nav-panel" data-rs-collapsible="true">
+        <nav aria-label="Castle visitor navigation">
+          <ul class="primary-nav-list">
+            <li><a class="nav-pill" href="/">Arx Perfugii</a></li><li><a class="nav-pill" href="/visit" aria-current="page">Para Adventum</a></li><li><a class="nav-pill" href="/castle-and-treasury">V Aetates et Thesaurus</a></li><li><a class="nav-pill" href="/sanctuary">Sine Clathris et Vota</a></li><li><a class="nav-pill" href="/checkpoint-delta">Museum Stationis Delta</a></li>
+          </ul>
+        </nav>
+
+        <div class="locale-picker" data-locale-picker>
+          <button
+            type="button"
+            class="locale-picker-btn"
+            data-locale-picker-btn
+            aria-expanded="false"
+            aria-controls="header-locale-menu"
+            aria-label="Language: Latina (Romana)"
+          >
+            <svg class="flag-svg" viewBox="0 0 36 24" width="27" height="18" aria-hidden="true" focusable="false"><rect width="36" height="24" fill="#8b1a20"/><rect x="1.5" y="1.5" width="33" height="21" rx="1" fill="none" stroke="#e5b53a" stroke-width="1.3"/><path d="M9.5,18.2 C6.4,15.5 6.4,8.5 9.5,5.8 M26.5,18.2 C29.6,15.5 29.6,8.5 26.5,5.8" fill="none" stroke="#f0c351" stroke-width="1.4" stroke-linecap="round"/><text x="18" y="15.1" text-anchor="middle" fill="#f7d56e" font-family="Georgia,'Times New Roman',serif" font-size="8.4" font-weight="700" letter-spacing="0.7">SPQR</text></svg>
+            <span>LA</span>
+            <span class="locale-picker-caret" aria-hidden="true">▾</span>
+          </button>
+          <div id="header-locale-menu" class="locale-flag-bar" role="group" aria-label="Select language">
+            <a class="flag-pill" data-set-locale="x-valdauran" href="/visit?lang=x-valdauran" lang="x-valdauran" title="Valdauràn" aria-label="Valdauràn"><svg class="flag-svg" viewBox="0 0 36 24" width="27" height="18" aria-hidden="true" focusable="false"><rect width="36" height="8" y="0" fill="#1d4f91"/><rect width="36" height="8" y="8" fill="#f0b429"/><rect width="36" height="8" y="16" fill="#b81d2a"/><path d="M14,8.5 H22 V13 C22,15.5 18,17.2 18,17.2 C18,17.2 14,15.5 14,13 Z" fill="#163c70" stroke="#ffffff" stroke-width="0.9"/><polygon points="15,13.2 16.8,10 18,12 19.3,9.8 21,13.2" fill="#ffffff"/><line x1="15.8" y1="15" x2="20.2" y2="12" stroke="#fbbf24" stroke-width="0.9"/><line x1="20.2" y1="15" x2="15.8" y2="12" stroke="#fbbf24" stroke-width="0.9"/></svg><span class="flag-pill-name">Valdauràn</span><span class="flag-pill-code">VA</span></a><a class="flag-pill" data-set-locale="en-gb" href="/visit?lang=en-gb" lang="en-GB" title="English (UK)" aria-label="English (UK)"><svg class="flag-svg" viewBox="0 0 36 24" width="27" height="18" aria-hidden="true" focusable="false"><rect width="36" height="24" fill="#012169"/><path d="M0,0 L36,24 M36,0 L0,24" stroke="#ffffff" stroke-width="4.5"/><path d="M0,0 L36,24 M36,0 L0,24" stroke="#c8102e" stroke-width="2.2"/><path d="M18,0 V24 M0,12 H36" stroke="#ffffff" stroke-width="7.5"/><path d="M18,0 V24 M0,12 H36" stroke="#c8102e" stroke-width="4.5"/></svg><span class="flag-pill-name">English (UK)</span><span class="flag-pill-code">EN-GB</span></a><a class="flag-pill" data-set-locale="de" href="/visit?lang=de" lang="de-DE" title="Deutsch" aria-label="Deutsch"><svg class="flag-svg" viewBox="0 0 36 24" width="27" height="18" aria-hidden="true" focusable="false"><rect width="36" height="8" y="0" fill="#111111"/><rect width="36" height="8" y="8" fill="#dd0000"/><rect width="36" height="8" y="16" fill="#ffce00"/></svg><span class="flag-pill-name">Deutsch</span><span class="flag-pill-code">DE</span></a><a class="flag-pill" data-set-locale="fr" href="/visit?lang=fr" lang="fr-FR" title="Français" aria-label="Français"><svg class="flag-svg" viewBox="0 0 36 24" width="27" height="18" aria-hidden="true" focusable="false"><rect width="12" height="24" x="0" fill="#002395"/><rect width="12" height="24" x="12" fill="#ffffff"/><rect width="12" height="24" x="24" fill="#ed2939"/></svg><span class="flag-pill-name">Français</span><span class="flag-pill-code">FR</span></a><a class="flag-pill" data-set-locale="en-us" href="/visit?lang=en-us" lang="en-US" title="English (US)" aria-label="English (US)"><svg class="flag-svg" viewBox="0 0 36 24" width="27" height="18" aria-hidden="true" focusable="false"><rect width="36" height="24" fill="#ffffff"/><g fill="#b22234"><rect width="36" height="1.85" y="0"/><rect width="36" height="1.85" y="3.7"/><rect width="36" height="1.85" y="7.4"/><rect width="36" height="1.85" y="11.1"/><rect width="36" height="1.85" y="14.8"/><rect width="36" height="1.85" y="18.5"/><rect width="36" height="1.85" y="22.15"/></g><rect width="15.5" height="12.95" fill="#3c3b6e"/><g fill="#ffffff"><circle cx="3" cy="2.6" r="0.75"/><circle cx="6.2" cy="2.6" r="0.75"/><circle cx="9.4" cy="2.6" r="0.75"/><circle cx="12.6" cy="2.6" r="0.75"/><circle cx="4.6" cy="5.2" r="0.75"/><circle cx="7.8" cy="5.2" r="0.75"/><circle cx="11" cy="5.2" r="0.75"/><circle cx="3" cy="7.8" r="0.75"/><circle cx="6.2" cy="7.8" r="0.75"/><circle cx="9.4" cy="7.8" r="0.75"/><circle cx="12.6" cy="7.8" r="0.75"/><circle cx="4.6" cy="10.4" r="0.75"/><circle cx="7.8" cy="10.4" r="0.75"/><circle cx="11" cy="10.4" r="0.75"/></g></svg><span class="flag-pill-name">English (US)</span><span class="flag-pill-code">EN-US</span></a><a class="flag-pill" data-set-locale="en-ca" href="/visit?lang=en-ca" lang="en-CA" title="English (CA)" aria-label="English (CA)"><svg class="flag-svg" viewBox="0 0 36 24" width="27" height="18" aria-hidden="true" focusable="false"><rect width="9" height="24" x="0" fill="#d80621"/><rect width="18" height="24" x="9" fill="#ffffff"/><rect width="9" height="24" x="27" fill="#d80621"/><path d="M18,4.5 L19.4,8.2 L21.4,7.5 L20.5,10.6 L23.5,10.2 L22.6,12 L24.2,13.2 L20.4,14.5 L21,16.2 L18.5,15.8 L18.5,19.5 H17.5 V15.8 L15,16.2 L15.6,14.5 L11.8,13.2 L13.4,12 L12.5,10.2 L15.5,10.6 L14.6,7.5 L16.6,8.2 Z" fill="#d80621"/></svg><span class="flag-pill-name">English (CA)</span><span class="flag-pill-code">EN-CA</span></a><a class="flag-pill" data-set-locale="fr-ca" href="/visit?lang=fr-ca" lang="fr-CA" title="Français (CA)" aria-label="Français (CA)"><svg class="flag-svg" viewBox="0 0 36 24" width="27" height="18" aria-hidden="true" focusable="false"><rect width="36" height="24" fill="#003399"/><rect width="36" height="4" y="10" fill="#ffffff"/><rect width="4" height="24" x="16" fill="#ffffff"/><g fill="#ffffff"><path d="M8,3.2 C8.8,4.6 8.8,5.8 8,6.8 C9.2,5.8 10.3,6 10.4,7 C9.6,7.2 8.8,7 8.4,7.6 H9.6 V8.3 H6.4 V7.6 H7.6 C7.2,7 6.4,7.2 5.6,7 C5.7,6 6.8,5.8 8,6.8 C7.2,5.8 7.2,4.6 8,3.2 Z"/><path d="M28,3.2 C28.8,4.6 28.8,5.8 28,6.8 C29.2,5.8 30.3,6 30.4,7 C29.6,7.2 28.8,7 28.4,7.6 H29.6 V8.3 H26.4 V7.6 H27.6 C27.2,7 26.4,7.2 25.6,7 C25.7,6 26.8,5.8 28,6.8 C27.2,17.8 27.2,4.6 28,3.2 Z"/><path d="M8,15.2 C8.8,16.6 8.8,17.8 8,18.8 C9.2,17.8 10.3,18 10.4,19 C9.6,19.2 28.8,19 8.4,19.6 H9.6 V20.3 H6.4 V19.6 H7.6 C7.2,19 6.4,19.2 5.6,19 C5.7,18 6.8,17.8 8,18.8 C7.2,17.8 7.2,16.6 8,15.2 Z"/><path d="M28,15.2 C28.8,16.6 28.8,17.8 28,18.8 C29.2,17.8 30.3,18 30.4,19 C29.6,19.2 28.8,19 28.4,19.6 H29.6 V20.3 H26.4 V19.6 H27.6 C27.2,19 26.4,19.2 25.6,19 C25.7,18 26.8,17.8 28,18.8 C27.2,17.8 27.2,16.6 28,15.2 Z"/></g></svg><span class="flag-pill-name">Français (CA)</span><span class="flag-pill-code">FR-CA</span></a><a class="flag-pill" data-set-locale="la" href="/visit?lang=la" lang="la" title="Latina (Romana)" aria-label="Latina (Romana)" aria-current="true"><svg class="flag-svg" viewBox="0 0 36 24" width="27" height="18" aria-hidden="true" focusable="false"><rect width="36" height="24" fill="#8b1a20"/><rect x="1.5" y="1.5" width="33" height="21" rx="1" fill="none" stroke="#e5b53a" stroke-width="1.3"/><path d="M9.5,18.2 C6.4,15.5 6.4,8.5 9.5,5.8 M26.5,18.2 C29.6,15.5 29.6,8.5 26.5,5.8" fill="none" stroke="#f0c351" stroke-width="1.4" stroke-linecap="round"/><text x="18" y="15.1" text-anchor="middle" fill="#f7d56e" font-family="Georgia,'Times New Roman',serif" font-size="8.4" font-weight="700" letter-spacing="0.7">SPQR</text></svg><span class="flag-pill-name">Latina (Romana)</span><span class="flag-pill-code">LA</span></a>
+          </div>
+        </div>
+
+        <div class="lamp-switcher" role="group" aria-label="Display lighting">
+          <button type="button" class="lamp-btn" data-lamp-btn="light" aria-pressed="false">Lux Diurna</button>
+          <button type="button" class="lamp-btn" data-lamp-btn="auto" aria-pressed="true">Sponte</button>
+          <button type="button" class="lamp-btn" data-lamp-btn="dark" aria-pressed="false">Vesper</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="main-container" tabindex="-1">
+    
+    <section class="hero-castle" aria-labelledby="visit-heading">
+      <div>
+        <span class="eyebrow-badge">duplex Fastorum Ordo · Cum Ductore Tantum · Omnino Sine Fumo</span>
+        <h1 id="visit-heading" class="hero-title">Para Adventum ad Arcem Castèld de Pieralta</h1>
+        <p class="hero-lead">Quoniam Castèld de Pieralta simul monumentum historicum totius Rei Publicae gravissimum atque domus privata allodialis Cuont Benedìt Pier de Valbrun eiusque familiae est, aditus publicus certo fastorum ordine cum ductoribus quattuor linguarum regitur.</p>
+      </div>
+      <figure class="hero-frame">
+        <img src="https://assets.raggiesoft.com/raggiesoft-valdaura/images/memoriald-de-las-lanternas-scuras.jpg" width="1200" height="675" fetchpriority="high" alt="El Memoriàld de las Lanternas Scuras — Stop #1" />
+        <figcaption>El Memoriàld de las Lanternas Scuras — 46 darkened bronze lanterns (75–110 cm).</figcaption>
+      </figure>
+    </section>
+
+    
+    <section class="section-block" aria-labelledby="live-status-heading">
+      <div class="era-comparison-box" data-fortress-status>
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.4rem;">
+          <span class="section-kicker" style="margin:0;">Fasti Vivi Perfugii et Cursus Autoraedae C1</span>
+          <span id="fortress-live-led" class="led-headcode">C1 | CASTÈLD DE PIERALTA | PUORTA PRINCIPÀLD</span>
+        </div>
+        <h2 id="live-status-heading" class="section-title" style="margin-bottom:0.3rem;">Hodie apud Castèld de Pieralta</h2>
+        <p id="fortress-live-headline" style="font-weight:800;font-size:1.05rem;color:var(--accent-pine);margin:0 0 0.35rem;" aria-live="polite">Tempus Principale — Apertum (Mar–Sol) · 09:00–17:30 (Tue–Sun · Apr–Nov)</p>
+        <p id="fortress-live-summary" style="color:var(--ink-secondary);margin:0 0 0.95rem;" aria-live="polite">Puorta Principàld, Statio I (Sacrarium XLVI Lucernarum Obscuratarum), pegma scansorium 18 m sine clavis, La Galaria del Tesòr (thecae 75 cm), et Oecus Pistrini sine fumo patent. Autoraeda gratuita C1 decimo vel quinto decimo quoque minuto ex statione Pieralta-Vald ascendit.</p>
+        <span class="stat-label" style="margin-bottom:0.4rem;">Experire tempus anni vel ordinem diei Lunae:</span>
+        <div class="status-modes-row" role="group" aria-label="Experire tempus anni vel ordinem diei Lunae:">
+          <button type="button" class="status-mode-pill" data-status-btn="main" data-status-led="C1 | CASTÈLD DE PIERALTA | PUORTA PRINCIPÀLD" data-status-hours="09:00–17:30 (Tue–Sun · Apr–Nov)" data-status-label="Tempus Principale — Apertum (Mar–Sol)" data-status-summary="Puorta Principàld, Statio I (Sacrarium XLVI Lucernarum Obscuratarum), pegma scansorium 18 m sine clavis, La Galaria del Tesòr (thecae 75 cm), et Oecus Pistrini sine fumo patent. Autoraeda gratuita C1 decimo vel quinto decimo quoque minuto ex statione Pieralta-Vald ascendit." aria-pressed="true">Tempus Principale — Apertum (Mar–Sol)</button><button type="button" class="status-mode-pill" data-status-btn="sensory" data-status-led="C1 | CASTÈLD DE PIERALTA | DILUNS SENSA BARRERAS" data-status-hours="10:00–15:00 (1st Monday) · 14:00–18:30 (2nd Mon Dec)" data-status-label="El Diluns Sensa Barreras (€0,00 · Dies Lunae Placidus Sine Clathris)" data-status-summary="Aditus omnino gratuitus ex Aerario Capitis VII sustentatus (15–20 tantum hospites singulis horis). Nulla musica clamosa, nulla lumina vibrantia, nullum temetum, mustum malorum calidum gratuitum, et Oecus Quietis apertus." aria-pressed="false">El Diluns Sensa Barreras (€0,00 · Dies Lunae Placidus Sine Clathris)</button><button type="button" class="status-mode-pill" data-status-btn="maintenance" data-status-led="C1 | CASTÈLD POSTÈRNA | SERVICI LOCÀLD" data-status-hours="Barbican Closed (2nd–5th Mondays)" data-status-label="Dies Lunae Refectionis et Otii Domestici" data-status-summary="Puorta Principàld ob quietem ministrorum, curam lapidum Magistri Casparis Ròca, et vitam privatam familiae clauditur. Linea C1 ad Castèld Postèrna tantum sistit. Museum Checkpoint Delta 1,5 km in valle apertum manet." aria-pressed="false">Dies Lunae Refectionis et Otii Domestici</button><button type="button" class="status-mode-pill" data-status-btn="advent" data-status-led="C1 | CASTÈLD DE PIERALTA | CHRISTKINDLMARKT" data-status-hours="15:00–22:00 (Dec Fri–Sun Courtyards)" data-status-label="Forum Hibernum Christkindlmarkt Sine Fumo (Areae Exterior et Media)" data-status-summary="Dum oeci superiores Turris Magnae sub tegumentis hibernis quiescunt, viae duorum metrorum a nive purgatae per La Cort Bassa, La Cort Mezana, et La Galaria del Tesòr primum in Europa forum Christkindlmarkt omnino sine fumo accipiunt (autoraedae C1 quinto quoque minuto)." aria-pressed="false">Forum Hibernum Christkindlmarkt Sine Fumo (Areae Exterior et Media)</button><button type="button" class="status-mode-pill" data-status-btn="winter" data-status-led="C1 | CASTÈLD POSTÈRNA | SERVICI LOCÀLD (HIVÈRN)" data-status-hours="24 Dec – 31 Mar (Conservation Lockup · Golden Star Wishes Open 365 Days)" data-status-label="Clausura Hiberna Tutelae (Vota Stellae Aureae CCCLXV Diebus Aperta)" data-status-summary="Lustrationes publicae inter XXIV Decembris et XXXI Martii ad ligna quernea et aulaea servanda conquiescunt — omnibus tamen CCCLXV diebus €0 pretio ac sine diurnariis pueris graviter aegrotantibus a Fondaziòn Estèla d’Aur commendatis apertae. Museum Checkpoint Delta in valle toto anno patet." aria-pressed="false">Clausura Hiberna Tutelae (Vota Stellae Aureae CCCLXV Diebus Aperta)</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-block" aria-labelledby="stop-one-heading">
+      <div class="sanctuary-callout is-sacred">
+        <h2 id="stop-one-heading" class="section-title" style="font-size:1.45rem;">Statio Prima Necessaria: Reverentia Sacra apud El Memoriàld de las Lanternas Scuras</h2>
+        <span class="sacred-inscription" lang="x-valdauran" translate="no" class="notranslate">SILENCI E RESPÈT — FOTOGRAFIAS INTERDITAS</span>
+        <p style="margin:0;color:var(--ink-secondary);">Antequam quisquam ad areas superiores aut Pinacothecam Thesauri progrediatur, omnis coetus tacitus in porticu fornicata inferiore ante 46 lucernas ferreas aeneasque obscuratas iuxta flammam perpetuam consistit — loco memoriae instar Sepulcri Militis Ignoti culto. Imagines capere, telephono uti, clamare, aut homines infirmos irridere eiectionem statim ex Capite VII Constitutionis cum amissione pretii tesserae (atque multa municipali €500) affert. Omnis pecunia ita collecta menstruos Dies Lunae Sine Clathris sustinet.</p>
+      </div>
+    </section>
+
+    <section class="section-block" aria-labelledby="calendar-heading">
+      <div class="section-header">
+        <h2 id="calendar-heading" class="section-title">Fasti Annui Aperitionis</h2>
+      </div>
+      <div class="cards-grid-3">
+        
+        <article class="castle-card">
+          <div class="castle-card-body">
+            <span class="section-kicker">Tempus Principale · 1 Apr – 2 Nov</span>
+            <h3 class="castle-card-title">Die Martis – Die Solis (09:00–17:30)</h3>
+            <p><strong>Clauditur omni die Lunae ad saxa curanda, quietem ministrorum, et vitam domesticam — praeter Primum Diem Lunae Sine Clathris (10:00–15:00).</strong></p>
+            <p>Partes publicae solum cum ductore probato lingua Valdaurana, Anglica, Germanica, Francogallica, vel Latina perlustrantur. Ostia quernea inscriptione PRIVÀLD signata toto anno privata manent.</p>
+          </div>
+        </article>
+        <article class="castle-card">
+          <div class="castle-card-body">
+            <span class="section-kicker">Tempus Adventus · Quattuor Exitus Hebdomadis Decembris</span>
+            <h3 class="castle-card-title">Forum Hibernum Christkindlmarkt (La Cort Bassa &amp; La Cort Mezana)</h3>
+            <p><strong>Diebus Veneris, Saturni et Solis usque ad XXIII Decembris + Secundo Die Lunae Quieto (14:00–18:30).</strong></p>
+            <p>Tabernae ligneae artificum, sculptores lapidum, crustula calida, et mustum malorum aromaticum sine temeto per areas planas sine gradibus.</p>
+          </div>
+        </article>
+        <article class="castle-card">
+          <div class="castle-card-body">
+            <span class="section-kicker">Clausura Hiberna · 24 Dec – 31 Mar</span>
+            <h3 class="castle-card-title">Quies Hiberna et Tutela Monumentorum</h3>
+            <p><strong>Peregrinatoribus vulgaribus per altas nives Alpinas clauditur.</strong></p>
+            <p>Patet tamen omnibus CCCLXV anni diebus privato consilio medico familiis puerorum a Fondaziòn Estèla d’Aur commendatorum.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section-block" aria-labelledby="getting-here-heading">
+      <div class="section-header">
+        <h2 id="getting-here-heading" class="section-title">Aditus: Tramen TPV et Autoraeda C1 Gratuita contra €25 Stationem Autocinetorum</h2>
+        <p class="section-lead">Relinque autocinetum conductum — iter tramine electrico et autoraeda demissili celerius, sine gradibus, et omnino gratuitum est.</p>
+      </div>
+      <div class="cards-grid-2">
+        
+        <article class="castle-card">
+          <div class="castle-card-body">
+            <span class="section-kicker">Commendatum · Omnino Sine Gradibus</span>
+            <h3 class="castle-card-title">Tramen TPV Regio R1 + Autoraeda Demissilis C1</h3>
+            <strong class="stat-value" style="margin:0.15rem 0;">€0 Gratuitum Per Civitatem</strong>
+            <p>Vehere tramine TPV Regio R1 (18–20 min ex Puont-Aurel Central) ad Gara de Pieralta-Vald, transi sex metra per crepidinem planam, et conscende autoraedam C1 (6–7 min per flexus iugi silvosi recta ad Puorta Principàld; currit 05:30–00:45, usque ad 01:45 Ven/Sat).</p>
+          </div>
+        </article>
+        <article class="castle-card">
+          <div class="castle-card-body">
+            <span class="section-kicker">Dissuasum · In Ima Valle Tantum</span>
+            <h3 class="castle-card-title">Area Stationis Autocinetorum Peregrinatorum in Valle</h3>
+            <strong class="stat-value" style="margin:0.15rem 0;">€25 Portorium Diurnum Dissuasorium</strong>
+            <p>Autocineta privata ab angusto iugo silvestri prohibentur. Aurigae in ima valle consistere, portorium €25 solvere, et eandem autoraedam gratuitam C1 ex vico conscendere debent.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section-block" aria-labelledby="dining-heading">
+      <div class="sanctuary-callout">
+        <h2 id="dining-heading" class="section-title" style="font-size:1.4rem;">Oecus Pistrini Saeculi XIII et Taberna Stabulorum Mediaevalium</h2>
+        <p style="margin:0;color:var(--ink-secondary);">Intra calidum pistrinum Areae Mediae positus, Oecus noster sine gradibus crustula Alpina recentia, panem vallis fragrantem, infusa herbarum, et mustum malorum calidum sine temeto praebet. Iuxta in fornicata Taberna Stabulorum invenies libros multilingues, exemplaria calcarea, et pyxidem nostram aeneam Koko-Kapsel turribus geminis caelatam. Secundum legem salubritatis Cuont Benedìt Pier de Valbrun, totum praedium 7.2 ha horis publicis omnino sine fumo et sine temeto servatur.</p>
+      </div>
+    </section>
+
+    <section class="section-block" aria-labelledby="souvenir-pass-heading">
+      <div class="era-comparison-box" data-souvenir-pass>
+        <span class="section-kicker">Tessera Memorialis Litteraria · Nullum Pretium Verum</span>
+        <h2 id="souvenir-pass-heading" class="section-title" style="margin-bottom:0.35rem;">Finge Tesseram Memorialem Hospitis Perfugii</h2>
+        <p class="section-lead" style="margin-bottom:1rem;">Quoniam Castèld de Pieralta est arx ficta ex fabula The Keys to Pieralta, nullae tesserae venales exstant. Inscribe nomen tuum in tessera memoriali infra!</p>
+
+        <div class="pass-form-row">
+          <div class="pass-field">
+            <label for="souvenir-guest-input">Nomen hospitis (liberum)</label>
+            <input id="souvenir-guest-input" class="pass-input" type="text" maxlength="48" value="Hospes Perfugii" autocomplete="off" />
+          </div>
+          <div class="pass-field">
+            <label for="souvenir-tier-select">Genus tesserae</label>
+            <select id="souvenir-tier-select" class="pass-input">
+              <option value="Lustratio Cum Ductore et Pinacotheca Thesauri (75 cm)" selected>Lustratio Cum Ductore et Pinacotheca Thesauri (75 cm)</option>
+              <option value="El Diluns Sensa Barreras — Tessera Quieta (€0,00)">El Diluns Sensa Barreras — Tessera Quieta (€0,00)</option>
+              <option value="Tessera Coniuncta Arcis et Musei Checkpoint Delta">Tessera Coniuncta Arcis et Musei Checkpoint Delta</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="souvenir-ticket-card" aria-live="polite">
+          <div class="souvenir-ticket-header">
+            <div>
+              <span class="led-headcode">PUORTA SEMPRE AVIÈRTA · 1274</span>
+              <h3 class="castle-card-title" style="margin-top:0.4rem;">Castèld de Pieralta &amp; La Galaria del Tesòr</h3>
+            </div>
+            <img src="https://assets.raggiesoft.com/raggiesoft-valdaura/images/pieralta-sanctuary-shield.svg" width="40" height="46" alt="" aria-hidden="true" />
+          </div>
+          <div class="souvenir-ticket-grid">
+            <div>
+              <span class="stat-label">Nomen hospitis (liberum)</span>
+              <strong id="souvenir-out-guest" class="stat-value" style="font-size:1.15rem;">Hospes Perfugii</strong>
+            </div>
+            <div>
+              <span class="stat-label">Genus tesserae</span>
+              <strong id="souvenir-out-tier" class="stat-value" style="font-size:1.02rem;">Lustratio Cum Ductore et Pinacotheca Thesauri (75 cm)</strong>
+            </div>
+          </div>
+          <p class="souvenir-watermark">MONUMENTUM LITTERARIUM FICTUM · OCEAN VIEW ARCHIVES (THE KEYS TO PIERALTA) · NULLA EMPTIO VERA</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong>Castèld de Pieralta (pieralta.raggiesoft.com)</strong> — Index publicus visitatorum arcis Castèld de Pieralta, Pinacothecae La Galaria del Tesòr, Dierum Lunae Sine Clathris, votorum puerilium Fondaziòn Estèla d’Aur, et Musei Finium Belli Frigidi Checkpoint Delta.
+      </div>
+      <div class="count-locale-note">
+        Indices peregrinatorum in lingua Anglica Americana (EN-US), Anglica Canadensi (EN-CA), Francogallica Canadensi (FR-CA), atque Latina Romana Classica (LA) rogatu Comitis Benedicti Petri de Valbrun parati sunt.
+      </div>
+      <ul class="footer-links">
+        <li><a href="/">Arx Perfugii</a></li>
+        <li><a href="/visit">Para Adventum</a></li>
+        <li><a href="/castle-and-treasury">V Aetates et Thesaurus</a></li>
+        <li><a href="/sanctuary">Sine Clathris et Vota</a></li>
+        <li><a href="/checkpoint-delta">Museum Stationis Delta</a></li>
+        <li><a href="https://valdaura.raggiesoft.com">Res Publica Vallis Aureliae</a></li>
+        <li><a href="https://valdaura.raggiesoft.com/learn/lexicon">Lexicòn Valdauràn</a></li>
+        <li><a href="https://books.raggiesoft.com/pieralta">Lege Fabulam</a></li>
+        <li><a href="https://raggiesoft.com">RaggieSoft Home</a></li>
+        <li><a href="https://raggiesoft.com/about/privacy">Privacy Policy</a></li>
+        <li><a href="https://raggiesoft.com/about/terms">Terms of Service</a></li>
+      </ul>
+      <p class="fictitious-disclaimer">
+        Monitum de Iure Auctoris et Rebus Fictis: Codex fontis sub licentia MIT patet; narratio, vocabula, et imagines sub CC BY-SA 4.0. Castèld de Pieralta, Republica de Valdaura, Casa de Valbrun, Cuont Benedìt Pier de Valbrun, Laurenz Sèra, Màster Caspar Ròca, Fondaziòn Estèla d’Aur, TPV, et Checkpoint Delta sunt ficta opera Michaelis P. Ragsdale. Aetates historicae verae docendi causa memorantur. (Commercial licensing via <a href="https://raggiesoft.com/raggiesoft-media/licensing/commercial">RaggieSoft Media</a>.)
+      </p>
+    </div>
+  </footer>
+
+  <script src="/assets/client.be9acc7ce7.js" defer></script>
+  <script src="https://assets.raggiesoft.com/common/js/raggiesoft-network.js?v=20261213g" defer></script>
+</body>
+</html>

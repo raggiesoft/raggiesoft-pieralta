@@ -54,7 +54,7 @@ const localAssetsRoot = path.resolve(projectRoot, '../../../raggiesoft-assets');
 const SITE_ORIGIN = ORIGINS.pieralta;
 const CDN_ORIGIN = ORIGINS.assets;
 const INDEXNOW_KEY = '726167676965736f6674696e6465786e';
-const NETWORK_ASSET_VERSION = '20261213f';
+const NETWORK_ASSET_VERSION = '20261213g';
 const GA_MEASUREMENT_ID = 'G-P9RG9JVYB6';
 const BUILD_ISO_DATE = new Date().toISOString().slice(0, 10);
 
@@ -114,20 +114,17 @@ function interpolateFacts(node, contextPath = 'root') {
   return node;
 }
 
-function buildLocalizedHref(urlPrefix, routeSlug) {
-  if (!urlPrefix) {
-    return routeSlug === '/' ? '/' : routeSlug;
-  }
-  return routeSlug === '/' ? urlPrefix : `${urlPrefix}${routeSlug}`;
+function buildLocalizedHref(_urlPrefix, routeSlug) {
+  return !routeSlug || routeSlug === '/' ? '/' : routeSlug;
 }
 
 /**
- * Builds a localized cross-portal URL to `valdaura.raggiesoft.com` (or back to
- * `pieralta.raggiesoft.com`) carrying the active explicit `/<locale>` prefix so
- * visitors keep their chosen language seamlessly across both portals.
+ * Builds a clean, slug-free cross-portal URL to `valdaura.raggiesoft.com` (or
+ * back to `pieralta.raggiesoft.com`). Nginx resolves the visitor's active
+ * language directly from the shared `.raggiesoft.com` cookie (`rs_valdaura_locale`).
  */
-function buildSisterHref(sisterOrigin, urlPrefix, routeSlug = '/') {
-  const pathPart = buildLocalizedHref(urlPrefix, routeSlug);
+function buildSisterHref(sisterOrigin, _urlPrefix, routeSlug = '/') {
+  const pathPart = buildLocalizedHref('', routeSlug);
   return pathPart === '/' ? sisterOrigin : `${sisterOrigin}${pathPart}`;
 }
 
@@ -680,11 +677,12 @@ function renderDocumentShell({
 
   let hreflangLinksHtml = '';
   if (indexable) {
+    const cleanRoutePath = buildLocalizedHref('', routeSlug);
     const alternates = [
-      `<link rel="alternate" hreflang="x-default" href="${escapeHtml(`${SITE_ORIGIN}${buildLocalizedHref('', routeSlug)}`)}" />`,
-      ...LOCALE_DEFINITIONS.filter((d) => d.code !== 'x-valdauran').map(
+      `<link rel="alternate" hreflang="x-default" href="${escapeHtml(`${SITE_ORIGIN}${cleanRoutePath}`)}" />`,
+      ...LOCALE_DEFINITIONS.map(
         (d) =>
-          `<link rel="alternate" hreflang="${escapeHtml(d.hreflang)}" href="${escapeHtml(`${SITE_ORIGIN}${buildLocalizedHref(d.urlPrefix, routeSlug)}`)}" />`
+          `<link rel="alternate" hreflang="${escapeHtml(d.hreflang)}" href="${escapeHtml(`${SITE_ORIGIN}${cleanRoutePath}?lang=${encodeURIComponent(d.code)}`)}" />`
       )
     ];
     hreflangLinksHtml = '\n  ' + alternates.join('\n  ');
@@ -704,19 +702,19 @@ function renderDocumentShell({
 
   const navLinksHtml = navRoutes
     .map((item) => {
-      const href = buildLocalizedHref(urlPrefix, item.slug);
+      const href = buildLocalizedHref('', item.slug);
       const currentAttr = routeSlug === item.slug ? ' aria-current="page"' : '';
       return `<li><a class="nav-pill" href="${escapeHtml(href)}"${currentAttr}>${escapeHtml(item.label)}</a></li>`;
     })
     .join('');
 
   const effectiveSlug = routeSlug || '/';
-  const explicitLocaleCode = indexable && urlPrefix ? localeDef.code : '';
+  const explicitLocaleCode = indexable ? localeDef.code : '';
+  const isRootDefaultAttr = showSwitchBanner ? ' data-is-root-default="true"' : '';
 
   const flagPillsHtml = LOCALE_DEFINITIONS.map((def) => {
-    const baseTargetHref = buildLocalizedHref(def.urlPrefix, effectiveSlug);
-    const switchHref = `${baseTargetHref}${baseTargetHref.includes('?') ? '&' : '?'}lang=${encodeURIComponent(def.code)}`;
-    const isCurrent = localeDef.code === def.code;
+    const switchHref = `${effectiveSlug}?lang=${encodeURIComponent(def.code)}`;
+    const isCurrent = localeDef.code === def.code && !showSwitchBanner;
     return `<a class="flag-pill" data-set-locale="${escapeHtml(def.code)}" href="${escapeHtml(switchHref)}" lang="${escapeHtml(def.htmlLang)}" title="${escapeHtml(def.nativeName)}" aria-label="${escapeHtml(def.nativeName)}"${isCurrent ? ' aria-current="true"' : ''}>${FLAG_SVGS[def.code]}<span class="flag-pill-name">${escapeHtml(def.nativeName)}</span><span class="flag-pill-code">${escapeHtml(def.shortCode)}</span></a>`;
   }).join('');
 
@@ -728,8 +726,7 @@ function renderDocumentShell({
       <div class="switch-banner-flags">
         ${LOCALE_DEFINITIONS.filter((d) => d.code !== 'x-valdauran')
           .map((d) => {
-            const chipBaseHref = buildLocalizedHref(d.urlPrefix, effectiveSlug);
-            const chipSwitchHref = `${chipBaseHref}${chipBaseHref.includes('?') ? '&' : '?'}lang=${encodeURIComponent(d.code)}`;
+            const chipSwitchHref = `${effectiveSlug}?lang=${encodeURIComponent(d.code)}`;
             return `<a class="switch-flag-chip" data-switch-locale="${escapeHtml(d.code)}" data-set-locale="${escapeHtml(d.code)}" href="${escapeHtml(chipSwitchHref)}" lang="${escapeHtml(d.htmlLang)}">${FLAG_SVGS[d.code]}<span>${escapeHtml(d.nativeName)}</span></a>`;
           })
           .join('')}
@@ -739,7 +736,7 @@ function renderDocumentShell({
     : '';
 
   return `<!DOCTYPE html>
-<html lang="${escapeHtml(localeDef.htmlLang)}"${translateAttrs} data-lamp-mode="auto" data-site-locale="${escapeHtml(explicitLocaleCode)}">
+<html lang="${escapeHtml(localeDef.htmlLang)}"${translateAttrs} data-lamp-mode="auto" data-site-locale="${escapeHtml(explicitLocaleCode)}"${isRootDefaultAttr}>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />${googleNoTranslateMeta}
@@ -849,15 +846,11 @@ function renderDocumentShell({
 
       if (requestedLang) {
         writeSavedLocale(requestedLang);
-        if (IS_INDEXABLE && PORTAL_VALID[requestedLang]) {
-          var reqPath = '/' + requestedLang + (ROUTE_SLUG === '/' ? '' : ROUTE_SLUG);
-          if (window.location.pathname !== reqPath) {
-            window.location.replace(reqPath + cleanSearch + (window.location.hash || ''));
-            return;
-          }
-        }
         if (window.history && typeof window.history.replaceState === 'function') {
           window.history.replaceState(null, '', window.location.pathname + cleanSearch + (window.location.hash || ''));
+        }
+        if (IS_INDEXABLE && PORTAL_VALID[requestedLang] && (EXPLICIT !== requestedLang || ${JSON.stringify(Boolean(showSwitchBanner))})) {
+          window.location.reload();
         }
         return;
       }
@@ -865,18 +858,20 @@ function renderDocumentShell({
       var saved = readSavedLocale();
       if (saved && NETWORK_VALID[saved]) {
         writeSavedLocale(saved);
-        if (IS_INDEXABLE && PORTAL_VALID[saved]) {
-          var pageLocale = EXPLICIT || 'x-valdauran';
-          if (pageLocale !== saved) {
-            var destPath = '/' + saved + (ROUTE_SLUG === '/' ? '' : ROUTE_SLUG);
-            if (window.location.pathname !== destPath) {
-              window.location.replace(destPath + cleanSearch + (window.location.hash || ''));
+        if (IS_INDEXABLE && PORTAL_VALID[saved] && (EXPLICIT !== saved || (${JSON.stringify(Boolean(showSwitchBanner))} && saved === 'x-valdauran'))) {
+          try {
+            var guardKey = 'rs_pieralta_sync_' + saved + '_' + window.location.pathname;
+            if (!window.sessionStorage.getItem(guardKey)) {
+              window.sessionStorage.setItem(guardKey, '1');
+              window.location.reload();
               return;
             }
-          }
+          } catch (e5) {}
+        } else {
+          try {
+            window.sessionStorage.removeItem('rs_pieralta_sync_' + saved + '_' + window.location.pathname);
+          } catch (e6) {}
         }
-      } else if (EXPLICIT) {
-        writeSavedLocale(EXPLICIT);
       }
     })();
   </script>
@@ -1092,7 +1087,8 @@ function buildSite() {
 
   const renderTargets = [
     {
-      urlPrefix: '',
+      outPrefix: '',
+      isRootDefault: true,
       localeDef: xValdauranDef,
       bodyLocale: interpolatedLocales['x-valdauran'],
       headLocale: enGb,
@@ -1100,12 +1096,13 @@ function buildSite() {
       showSwitchBanner: true
     },
     ...LOCALE_DEFINITIONS.map((def) => ({
-      urlPrefix: def.urlPrefix,
+      outPrefix: `/_locales/${def.code}`,
+      isRootDefault: false,
       localeDef: def,
       bodyLocale: interpolatedLocales[def.code],
       headLocale: interpolatedLocales[def.code],
       headOgLocale: def.ogLocale,
-      showSwitchBanner: def.code === 'x-valdauran'
+      showSwitchBanner: false
     }))
   ];
 
@@ -1172,14 +1169,17 @@ function buildSite() {
 
   for (const target of renderTargets) {
     for (const route of routeSpecs) {
-      const canonicalPath = buildLocalizedHref(target.urlPrefix, route.slug);
+      const canonicalPath = buildLocalizedHref('', route.slug);
+      const diskPath = target.outPrefix
+        ? `${target.outPrefix}${route.slug === '/' ? '' : route.slug}`
+        : canonicalPath;
       const outFile =
-        canonicalPath === '/'
+        diskPath === '/'
           ? 'index.html'
-          : `${canonicalPath.replace(/^\//, '')}/index.html`;
+          : `${diskPath.replace(/^\//, '')}/index.html`;
 
       const headSection = target.headLocale[route.sectionKey];
-      const mainHtml = route.renderFn(target.bodyLocale, target.urlPrefix, target.localeDef.code);
+      const mainHtml = route.renderFn(target.bodyLocale, '', target.localeDef.code);
 
       const jsonLdObject =
         route.slug === '/'
@@ -1203,7 +1203,7 @@ function buildSite() {
 
       const html = renderDocumentShell({
         localeDef: target.localeDef,
-        urlPrefix: target.urlPrefix,
+        urlPrefix: '',
         routeSlug: route.slug,
         canonicalPath,
         bodyLocale: target.bodyLocale,
@@ -1224,7 +1224,35 @@ function buildSite() {
       const fullOut = path.join(distRoot, outFile);
       fs.mkdirSync(path.dirname(fullOut), { recursive: true });
       fs.writeFileSync(fullOut, html, 'utf8');
-      sitemapUrls.push(`${SITE_ORIGIN}${canonicalPath}`);
+      if (target.isRootDefault) {
+        sitemapUrls.push(`${SITE_ORIGIN}${canonicalPath}`);
+      }
+    }
+
+    if (!target.isRootDefault) {
+      const loc404Html = renderDocumentShell({
+        localeDef: target.localeDef,
+        urlPrefix: '',
+        routeSlug: '',
+        canonicalPath: '/404.html',
+        bodyLocale: target.bodyLocale,
+        headSeoTitle: `404 — ${target.headLocale.meta.siteName}`,
+        headSeoDesc: 'Page not found on pieralta.raggiesoft.com.',
+        headOgLocale: target.headOgLocale,
+        ogImage: IMAGES.ogHome,
+        ogImageAlt: 'Castèld de Pieralta',
+        showSwitchBanner: false,
+        robots: 'noindex, follow',
+        indexable: false,
+        jsonLdObject: null,
+        cssHref,
+        jsHref,
+        mainHtml: renderNotFoundPage(target.bodyLocale)
+      });
+      auditRenderedHtml(loc404Html, `${target.outPrefix.replace(/^\//, '')}/404.html`);
+      const loc404Out = path.join(distRoot, target.outPrefix.replace(/^\//, ''), '404.html');
+      fs.mkdirSync(path.dirname(loc404Out), { recursive: true });
+      fs.writeFileSync(loc404Out, loc404Html, 'utf8');
     }
   }
 
@@ -1310,7 +1338,8 @@ function startPreviewServer() {
   };
 
   const server = http.createServer((req, res) => {
-    const cleanPath = decodeURIComponent((req.url || '/').split('?')[0]);
+    const parsedReq = new URL(req.url || '/', `http://127.0.0.1:${port}`);
+    const cleanPath = decodeURIComponent(parsedReq.pathname || '/');
 
     if (cleanPath.startsWith('/__local-assets/')) {
       const relAsset = cleanPath.replace(/^\/__local-assets\//, '');
@@ -1323,7 +1352,14 @@ function startPreviewServer() {
       }
     }
 
+    const qLang = (parsedReq.searchParams.get('lang') || '').toLowerCase();
+    const cookieMatch = String(req.headers.cookie || '').match(/(?:^|;\s*)rs_valdaura_locale=([^;]+)/);
+    const cLang = cookieMatch ? decodeURIComponent(cookieMatch[1]).toLowerCase() : '';
+    const activeLoc = LOCALES_BY_CODE[qLang] ? qLang : (LOCALES_BY_CODE[cLang] ? cLang : '');
+    const localeBase = activeLoc ? path.join(distRoot, '_locales', activeLoc) : '';
+
     const candidates = [
+      ...(localeBase ? [path.join(localeBase, cleanPath, 'index.html'), path.join(localeBase, `${cleanPath}.html`)] : []),
       path.join(distRoot, cleanPath),
       path.join(distRoot, `${cleanPath}.html`),
       path.join(distRoot, cleanPath, 'index.html')
