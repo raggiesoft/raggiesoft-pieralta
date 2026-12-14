@@ -2,23 +2,20 @@
  * @license MIT
  * ============================================================================
  * READ-ALONG TEACHING OVERVIEW: src/locales/index.mjs
- * Property: https://pieralta.raggiesoft.com (8-Locale Aggregator & Safety Gates)
+ * Property: https://pieralta.raggiesoft.com (2-Way `en-US` <-> `Valdauràn` Aggregator)
  * ============================================================================
  * PLAIN-ENGLISH PURPOSE:
- *   Aggregates all 8 locale dictionaries (including Classical Roman Latin `la`)
- *   for `pieralta.raggiesoft.com` and runs both `assertCompleteKeyParity` and
+ *   Aggregates the primary `en-US` and opt-in worldbuilding `x-valdauran`
+ *   site chrome dictionaries and runs `assertCompleteKeyParity` plus
  *   `validateValdauranStrings` at build time.
+ *   (Note: On `valdaura.raggiesoft.com`, the in-universe 9-language Learners'
+ *   Lexicon & Etymology Dictionary in `src/data/learner-dictionary.mjs` and
+ *   `src/data/corpus/*` remains 100% preserved.)
  * ============================================================================
  */
 
 import { validateValdauranStrings } from '../data/valdauran-linter.mjs';
-import { DE } from './de.mjs';
-import { EN_CA } from './en-ca.mjs';
-import { EN_GB } from './en-gb.mjs';
 import { EN_US } from './en-us.mjs';
-import { FR_CA } from './fr-ca.mjs';
-import { FR_FR } from './fr.mjs';
-import { LA } from './la.mjs';
 import {
   assertCompleteKeyParity,
   FLAG_SVGS,
