@@ -54,7 +54,7 @@ const localAssetsRoot = path.resolve(projectRoot, '../../../raggiesoft-assets');
 const SITE_ORIGIN = ORIGINS.pieralta;
 const CDN_ORIGIN = ORIGINS.assets;
 const INDEXNOW_KEY = '726167676965736f6674696e6465786e';
-const NETWORK_ASSET_VERSION = '20261212';
+const NETWORK_ASSET_VERSION = '20261213f';
 const GA_MEASUREMENT_ID = 'G-P9RG9JVYB6';
 const BUILD_ISO_DATE = new Date().toISOString().slice(0, 10);
 
@@ -712,12 +712,12 @@ function renderDocumentShell({
 
   const effectiveSlug = routeSlug || '/';
   const explicitLocaleCode = indexable && urlPrefix ? localeDef.code : '';
-  const bareRouteSlug = indexable && !urlPrefix ? routeSlug : '';
 
   const flagPillsHtml = LOCALE_DEFINITIONS.map((def) => {
-    const targetHref = buildLocalizedHref(def.urlPrefix, effectiveSlug);
+    const baseTargetHref = buildLocalizedHref(def.urlPrefix, effectiveSlug);
+    const switchHref = `${baseTargetHref}${baseTargetHref.includes('?') ? '&' : '?'}lang=${encodeURIComponent(def.code)}`;
     const isCurrent = localeDef.code === def.code;
-    return `<a class="flag-pill" data-set-locale="${escapeHtml(def.code)}" href="${escapeHtml(targetHref)}" lang="${escapeHtml(def.htmlLang)}" title="${escapeHtml(def.nativeName)}" aria-label="${escapeHtml(def.nativeName)}"${isCurrent ? ' aria-current="true"' : ''}>${FLAG_SVGS[def.code]}<span class="flag-pill-name">${escapeHtml(def.nativeName)}</span><span class="flag-pill-code">${escapeHtml(def.shortCode)}</span></a>`;
+    return `<a class="flag-pill" data-set-locale="${escapeHtml(def.code)}" href="${escapeHtml(switchHref)}" lang="${escapeHtml(def.htmlLang)}" title="${escapeHtml(def.nativeName)}" aria-label="${escapeHtml(def.nativeName)}"${isCurrent ? ' aria-current="true"' : ''}>${FLAG_SVGS[def.code]}<span class="flag-pill-name">${escapeHtml(def.nativeName)}</span><span class="flag-pill-code">${escapeHtml(def.shortCode)}</span></a>`;
   }).join('');
 
   const switchBannerHtml = showSwitchBanner
@@ -727,10 +727,11 @@ function renderDocumentShell({
       <span><strong>Valdauràn</strong> — ${escapeHtml(bodyLocale.meta.switchBannerLabel)}</span>
       <div class="switch-banner-flags">
         ${LOCALE_DEFINITIONS.filter((d) => d.code !== 'x-valdauran')
-          .map(
-            (d) =>
-              `<a class="switch-flag-chip" data-switch-locale="${escapeHtml(d.code)}" data-set-locale="${escapeHtml(d.code)}" href="${escapeHtml(buildLocalizedHref(d.urlPrefix, effectiveSlug))}" lang="${escapeHtml(d.htmlLang)}">${FLAG_SVGS[d.code]}<span>${escapeHtml(d.nativeName)}</span></a>`
-          )
+          .map((d) => {
+            const chipBaseHref = buildLocalizedHref(d.urlPrefix, effectiveSlug);
+            const chipSwitchHref = `${chipBaseHref}${chipBaseHref.includes('?') ? '&' : '?'}lang=${encodeURIComponent(d.code)}`;
+            return `<a class="switch-flag-chip" data-switch-locale="${escapeHtml(d.code)}" data-set-locale="${escapeHtml(d.code)}" href="${escapeHtml(chipSwitchHref)}" lang="${escapeHtml(d.htmlLang)}">${FLAG_SVGS[d.code]}<span>${escapeHtml(d.nativeName)}</span></a>`;
+          })
           .join('')}
       </div>
     </div>
@@ -771,9 +772,19 @@ function renderDocumentShell({
   <script>
     (function () {
       var LOCALE_KEY = 'rs_valdaura_locale';
-      var VALID = { 'x-valdauran': 1, 'en-gb': 1, 'en-us': 1, 'en-ca': 1, de: 1, fr: 1, 'fr-ca': 1, la: 1 };
+      var PORTAL_VALID = { 'x-valdauran': 1, 'en-gb': 1, 'en-us': 1, 'en-ca': 1, de: 1, fr: 1, 'fr-ca': 1, la: 1 };
+      var NETWORK_VALID = { 'x-valdauran': 1, 'en-gb': 1, 'en-us': 1, 'en-ca': 1, de: 1, fr: 1, 'fr-ca': 1, cs: 1, la: 1 };
       var EXPLICIT = ${JSON.stringify(explicitLocaleCode)};
-      var BARE_SLUG = ${JSON.stringify(bareRouteSlug)};
+      var ROUTE_SLUG = ${JSON.stringify(effectiveSlug)};
+      var IS_INDEXABLE = ${JSON.stringify(Boolean(indexable))};
+
+      try {
+        var curHost = (window.location.hostname || '').toLowerCase();
+        if (curHost.slice(-15) === '.raggiesoft.com') {
+          document.cookie = LOCALE_KEY + '=; Path=/; Max-Age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+          document.cookie = LOCALE_KEY + '=; Path=/; Max-Age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT; Secure';
+        }
+      } catch (e0) {}
 
       function readCookieLocale() {
         try {
@@ -782,7 +793,7 @@ function renderDocumentShell({
             var kv = parts[i].trim();
             if (kv.indexOf(LOCALE_KEY + '=') === 0) {
               var val = decodeURIComponent(kv.slice(LOCALE_KEY.length + 1)).toLowerCase();
-              if (VALID[val]) return val;
+              if (NETWORK_VALID[val]) return val;
             }
           }
         } catch (e) {}
@@ -794,13 +805,13 @@ function renderDocumentShell({
         if (fromCookie) return fromCookie;
         try {
           var fromStorage = (window.localStorage.getItem(LOCALE_KEY) || '').toLowerCase();
-          if (VALID[fromStorage]) return fromStorage;
+          if (NETWORK_VALID[fromStorage]) return fromStorage;
         } catch (e) {}
         return '';
       }
 
       function writeSavedLocale(code) {
-        if (!VALID[code]) return;
+        if (!NETWORK_VALID[code]) return;
         try {
           var host = (window.location.hostname || '').toLowerCase();
           var isShared = host === 'raggiesoft.com' || host.slice(-15) === '.raggiesoft.com';
@@ -820,19 +831,52 @@ function renderDocumentShell({
         }
       } catch (e3) {}
 
-      if (EXPLICIT) {
-        writeSavedLocale(EXPLICIT);
-      } else if (BARE_SLUG) {
-        var saved = readSavedLocale();
-        if (saved) {
-          writeSavedLocale(saved);
-          if (saved !== 'x-valdauran') {
-            var destPath = '/' + saved + (BARE_SLUG === '/' ? '' : BARE_SLUG);
+      var requestedLang = '';
+      var cleanSearch = window.location.search || '';
+      try {
+        if (cleanSearch) {
+          var sp = new window.URLSearchParams(cleanSearch);
+          var ql = (sp.get('lang') || sp.get('locale') || '').toLowerCase();
+          if (NETWORK_VALID[ql]) {
+            requestedLang = ql;
+            sp.delete('lang');
+            sp.delete('locale');
+            var rem = sp.toString();
+            cleanSearch = rem ? ('?' + rem) : '';
+          }
+        }
+      } catch (e4) {}
+
+      if (requestedLang) {
+        writeSavedLocale(requestedLang);
+        if (IS_INDEXABLE && PORTAL_VALID[requestedLang]) {
+          var reqPath = '/' + requestedLang + (ROUTE_SLUG === '/' ? '' : ROUTE_SLUG);
+          if (window.location.pathname !== reqPath) {
+            window.location.replace(reqPath + cleanSearch + (window.location.hash || ''));
+            return;
+          }
+        }
+        if (window.history && typeof window.history.replaceState === 'function') {
+          window.history.replaceState(null, '', window.location.pathname + cleanSearch + (window.location.hash || ''));
+        }
+        return;
+      }
+
+      var saved = readSavedLocale();
+      if (saved && NETWORK_VALID[saved]) {
+        writeSavedLocale(saved);
+        if (IS_INDEXABLE && PORTAL_VALID[saved]) {
+          var pageLocale = EXPLICIT || 'x-valdauran';
+          if (pageLocale !== saved) {
+            var destPath = '/' + saved + (ROUTE_SLUG === '/' ? '' : ROUTE_SLUG);
             if (window.location.pathname !== destPath) {
-              window.location.replace(destPath + (window.location.search || '') + (window.location.hash || ''));
+              window.location.replace(destPath + cleanSearch + (window.location.hash || ''));
+              return;
             }
           }
         }
+      } else if (EXPLICIT) {
+        writeSavedLocale(EXPLICIT);
       }
     })();
   </script>
