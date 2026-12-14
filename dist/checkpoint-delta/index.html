@@ -1,26 +1,19 @@
 <!DOCTYPE html>
-<html lang="x-valdauran" translate="no" class="notranslate" data-lamp-mode="auto" data-site-locale="x-valdauran" data-is-root-default="true">
+<html lang="en-US" data-lamp-mode="auto" data-site-locale="en-us" data-is-root-default="true">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="google" content="notranslate" />
   <title>Checkpoint Delta Cold War Border Memorial Museum &amp;…</title>
   <meta name="description" content="Visit Europe’s preserved Western Cold War inspection plaza, 1986 Chernobyl portals, and Brod nad Lesy archives 1.5 km east of Castèld de Pieralta." />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://pieralta.raggiesoft.com/checkpoint-delta" />
   <link rel="alternate" hreflang="x-default" href="https://pieralta.raggiesoft.com/checkpoint-delta" />
-  <link rel="alternate" hreflang="x-default" href="https://pieralta.raggiesoft.com/checkpoint-delta?lang=x-valdauran" />
-  <link rel="alternate" hreflang="en-GB" href="https://pieralta.raggiesoft.com/checkpoint-delta?lang=en-gb" />
-  <link rel="alternate" hreflang="de" href="https://pieralta.raggiesoft.com/checkpoint-delta?lang=de" />
-  <link rel="alternate" hreflang="fr-FR" href="https://pieralta.raggiesoft.com/checkpoint-delta?lang=fr" />
   <link rel="alternate" hreflang="en-US" href="https://pieralta.raggiesoft.com/checkpoint-delta?lang=en-us" />
-  <link rel="alternate" hreflang="en-CA" href="https://pieralta.raggiesoft.com/checkpoint-delta?lang=en-ca" />
-  <link rel="alternate" hreflang="fr-CA" href="https://pieralta.raggiesoft.com/checkpoint-delta?lang=fr-ca" />
-  <link rel="alternate" hreflang="la" href="https://pieralta.raggiesoft.com/checkpoint-delta?lang=la" />
+  <link rel="alternate" hreflang="x-valdauran" href="https://pieralta.raggiesoft.com/checkpoint-delta?lang=x-valdauran" />
   <link rel="icon" type="image/svg+xml" href="https://assets.raggiesoft.com/raggiesoft-valdaura/images/pieralta-sanctuary-shield.svg" />
 
   <meta property="og:site_name" content="Castèld de Pieralta" />
-  <meta property="og:locale" content="en_GB" />
+  <meta property="og:locale" content="en_US" />
   <meta property="og:logo" content="https://assets.raggiesoft.com/common/images/favicons/web-app-manifest-512x512.png" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Checkpoint Delta Cold War Border Memorial Museum &amp;…" />
@@ -41,19 +34,20 @@
 
   <script>
     (function () {
-      var LOCALE_KEY = 'rs_valdaura_locale';
-      var PORTAL_VALID = { 'x-valdauran': 1, 'en-gb': 1, 'en-us': 1, 'en-ca': 1, de: 1, fr: 1, 'fr-ca': 1, la: 1 };
-      var NETWORK_VALID = { 'x-valdauran': 1, 'en-gb': 1, 'en-us': 1, 'en-ca': 1, de: 1, fr: 1, 'fr-ca': 1, cs: 1, la: 1 };
-      var EXPLICIT = "x-valdauran";
+      var LOCALE_KEY = 'rs_lore_valdauran';
+      var PORTAL_VALID = { 'en-us': 1, 'x-valdauran': 1 };
+      var NETWORK_VALID = { 'en-us': 1, 'x-valdauran': 1 };
+      var EXPLICIT = "en-us";
       var ROUTE_SLUG = "/checkpoint-delta";
       var IS_INDEXABLE = true;
 
       try {
         var curHost = (window.location.hostname || '').toLowerCase();
+        document.cookie = 'rs_valdaura_locale=; Path=/; Max-Age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT';
         if (curHost.slice(-15) === '.raggiesoft.com') {
-          document.cookie = LOCALE_KEY + '=; Path=/; Max-Age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT';
-          document.cookie = LOCALE_KEY + '=; Path=/; Max-Age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT; Secure';
+          document.cookie = 'rs_valdaura_locale=; Domain=.raggiesoft.com; Path=/; Max-Age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT; Secure';
         }
+        window.localStorage.removeItem('rs_valdaura_locale');
       } catch (e0) {}
 
       function readCookieLocale() {
@@ -83,11 +77,9 @@
       function writeSavedLocale(code) {
         if (!NETWORK_VALID[code]) return;
         try {
-          var host = (window.location.hostname || '').toLowerCase();
-          var isShared = host === 'raggiesoft.com' || host.slice(-15) === '.raggiesoft.com';
-          var dom = isShared ? '; Domain=.raggiesoft.com' : '';
+          /* Host-only cookie (rs_lore_valdauran, no Domain=.raggiesoft.com) */
           var sec = window.location.protocol === 'https:' ? '; Secure' : '';
-          document.cookie = LOCALE_KEY + '=' + encodeURIComponent(code) + dom + '; Path=/; Max-Age=31536000; SameSite=Lax' + sec;
+          document.cookie = LOCALE_KEY + '=' + encodeURIComponent(code) + '; Path=/; Max-Age=31536000; SameSite=Lax' + sec;
         } catch (e) {}
         try {
           window.localStorage.setItem(LOCALE_KEY, code);
@@ -122,7 +114,7 @@
         if (window.history && typeof window.history.replaceState === 'function') {
           window.history.replaceState(null, '', window.location.pathname + cleanSearch + (window.location.hash || ''));
         }
-        if (IS_INDEXABLE && PORTAL_VALID[requestedLang] && (EXPLICIT !== requestedLang || true)) {
+        if (IS_INDEXABLE && PORTAL_VALID[requestedLang] && EXPLICIT !== requestedLang) {
           window.location.reload();
         }
         return;
@@ -131,7 +123,7 @@
       var saved = readSavedLocale();
       if (saved && NETWORK_VALID[saved]) {
         writeSavedLocale(saved);
-        if (IS_INDEXABLE && PORTAL_VALID[saved] && (EXPLICIT !== saved || (true && saved === 'x-valdauran'))) {
+        if (IS_INDEXABLE && PORTAL_VALID[saved] && EXPLICIT !== saved) {
           try {
             var guardKey = 'rs_pieralta_sync_' + saved + '_' + window.location.pathname;
             if (!window.sessionStorage.getItem(guardKey)) {
@@ -149,9 +141,9 @@
     })();
   </script>
 
-  <link rel="stylesheet" href="https://assets.raggiesoft.com/common/css/raggiesoft-network.css?v=20261214c" />
+  <link rel="stylesheet" href="https://assets.raggiesoft.com/common/css/raggiesoft-network.css?v=20261214e" />
   <link rel="stylesheet" href="/assets/styles.12d05814db.css" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Checkpoint Delta Cold War Border Memorial Museum &…","url":"https://pieralta.raggiesoft.com/checkpoint-delta","inLanguage":"x-valdauran"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Checkpoint Delta Cold War Border Memorial Museum &…","url":"https://pieralta.raggiesoft.com/checkpoint-delta","inLanguage":"en-US"}</script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-P9RG9JVYB6"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
@@ -209,8 +201,8 @@
 
   <div class="fictional-guardrail-ribbon" role="note">
     <div class="fictional-guardrail-inner">
-      <span><span class="fictional-guardrail-badge">Fiction</span>Portàld de Visita Literari — Castèld de Pieralta, Republica de Valdaura e Checkpoint Delta sòn de luòcs fictìus del romàn The Keys to Pieralta de Michael Ragsdale (Ocean View Archives), inspiràlds amb respèt de l’istòria europèa.</span>
-      <a href="https://books.raggiesoft.com/pieralta">Legìr el Romàn →</a>
+      <span><span class="fictional-guardrail-badge">Fiction</span>Creative Worldbuilding Visitor Portal — Castèld de Pieralta, Republica de Valdaura, and Checkpoint Delta are fictional places from the Ocean View Archives novel The Keys to Pieralta by Michael Ragsdale (referencing real European history respectfully for educational context).</span>
+      <a href="https://books.raggiesoft.com/pieralta">Read the Novel →</a>
     </div>
   </div>
 
@@ -245,7 +237,7 @@
       <div id="header-navigation-panel" class="header-nav-panel" data-rs-collapsible="true">
         <nav aria-label="Castle visitor navigation">
           <ul class="primary-nav-list">
-            <li><a class="nav-pill" href="/">Fortalesa Santuari</a></li><li><a class="nav-pill" href="/visit">Preparàr la Visita</a></li><li><a class="nav-pill" href="/castle-and-treasury">5 Epòcas e Tesòr</a></li><li><a class="nav-pill" href="/sanctuary">Sensa Barreras e Vòts</a></li><li><a class="nav-pill" href="/checkpoint-delta" aria-current="page">Musèu Checkpoint Delta</a></li>
+            <li><a class="nav-pill" href="/">Sanctuary Fortress</a></li><li><a class="nav-pill" href="/visit">Plan Your Visit</a></li><li><a class="nav-pill" href="/castle-and-treasury">5 Eras &amp; Treasury</a></li><li><a class="nav-pill" href="/sanctuary">Barrier-Free &amp; Wishes</a></li><li><a class="nav-pill" href="/checkpoint-delta" aria-current="page">Checkpoint Delta Museum</a></li>
           </ul>
         </nav>
 
@@ -256,30 +248,30 @@
             data-locale-picker-btn
             aria-expanded="false"
             aria-controls="header-locale-menu"
-            aria-label="Language: Valdauràn"
+            aria-label="Language: English (US)"
           >
-            <svg class="flag-svg" viewBox="0 0 36 24" width="27" height="18" aria-hidden="true" focusable="false"><rect width="36" height="8" y="0" fill="#1d4f91"/><rect width="36" height="8" y="8" fill="#f0b429"/><rect width="36" height="8" y="16" fill="#b81d2a"/><path d="M14,8.5 H22 V13 C22,15.5 18,17.2 18,17.2 C18,17.2 14,15.5 14,13 Z" fill="#163c70" stroke="#ffffff" stroke-width="0.9"/><polygon points="15,13.2 16.8,10 18,12 19.3,9.8 21,13.2" fill="#ffffff"/><line x1="15.8" y1="15" x2="20.2" y2="12" stroke="#fbbf24" stroke-width="0.9"/><line x1="20.2" y1="15" x2="15.8" y2="12" stroke="#fbbf24" stroke-width="0.9"/></svg>
-            <span>VA</span>
+            <svg class="flag-svg" viewBox="0 0 36 24" width="27" height="18" aria-hidden="true" focusable="false"><rect width="36" height="24" fill="#ffffff"/><g fill="#b22234"><rect width="36" height="1.85" y="0"/><rect width="36" height="1.85" y="3.7"/><rect width="36" height="1.85" y="7.4"/><rect width="36" height="1.85" y="11.1"/><rect width="36" height="1.85" y="14.8"/><rect width="36" height="1.85" y="18.5"/><rect width="36" height="1.85" y="22.15"/></g><rect width="15.5" height="12.95" fill="#3c3b6e"/><g fill="#ffffff"><circle cx="3" cy="2.6" r="0.75"/><circle cx="6.2" cy="2.6" r="0.75"/><circle cx="9.4" cy="2.6" r="0.75"/><circle cx="12.6" cy="2.6" r="0.75"/><circle cx="4.6" cy="5.2" r="0.75"/><circle cx="7.8" cy="5.2" r="0.75"/><circle cx="11" cy="5.2" r="0.75"/><circle cx="3" cy="7.8" r="0.75"/><circle cx="6.2" cy="7.8" r="0.75"/><circle cx="9.4" cy="7.8" r="0.75"/><circle cx="12.6" cy="7.8" r="0.75"/><circle cx="4.6" cy="10.4" r="0.75"/><circle cx="7.8" cy="10.4" r="0.75"/><circle cx="11" cy="10.4" r="0.75"/></g></svg>
+            <span>EN-US</span>
             <span class="locale-picker-caret" aria-hidden="true">▾</span>
           </button>
           <div id="header-locale-menu" class="locale-flag-bar" role="group" aria-label="Select language">
-            <a class="flag-pill" data-set-locale="x-valdauran" href="/checkpoint-delta?lang=x-valdauran" lang="x-valdauran" title="Valdauràn" aria-label="Valdauràn"><svg class="flag-svg" viewBox="0 0 36 24" width="27" height="18" aria-hidden="true" focusable="false"><rect width="36" height="8" y="0" fill="#1d4f91"/><rect width="36" height="8" y="8" fill="#f0b429"/><rect width="36" height="8" y="16" fill="#b81d2a"/><path d="M14,8.5 H22 V13 C22,15.5 18,17.2 18,17.2 C18,17.2 14,15.5 14,13 Z" fill="#163c70" stroke="#ffffff" stroke-width="0.9"/><polygon points="15,13.2 16.8,10 18,12 19.3,9.8 21,13.2" fill="#ffffff"/><line x1="15.8" y1="15" x2="20.2" y2="12" stroke="#fbbf24" stroke-width="0.9"/><line x1="20.2" y1="15" x2="15.8" y2="12" stroke="#fbbf24" stroke-width="0.9"/></svg><span class="flag-pill-name">Valdauràn</span><span class="flag-pill-code">VA</span></a><a class="flag-pill" data-set-locale="en-gb" href="/checkpoint-delta?lang=en-gb" lang="en-GB" title="English (UK)" aria-label="English (UK)"><svg class="flag-svg" viewBox="0 0 36 24" width="27" height="18" aria-hidden="true" focusable="false"><rect width="36" height="24" fill="#012169"/><path d="M0,0 L36,24 M36,0 L0,24" stroke="#ffffff" stroke-width="4.5"/><path d="M0,0 L36,24 M36,0 L0,24" stroke="#c8102e" stroke-width="2.2"/><path d="M18,0 V24 M0,12 H36" stroke="#ffffff" stroke-width="7.5"/><path d="M18,0 V24 M0,12 H36" stroke="#c8102e" stroke-width="4.5"/></svg><span class="flag-pill-name">English (UK)</span><span class="flag-pill-code">EN-GB</span></a><a class="flag-pill" data-set-locale="de" href="/checkpoint-delta?lang=de" lang="de-DE" title="Deutsch" aria-label="Deutsch"><svg class="flag-svg" viewBox="0 0 36 24" width="27" height="18" aria-hidden="true" focusable="false"><rect width="36" height="8" y="0" fill="#111111"/><rect width="36" height="8" y="8" fill="#dd0000"/><rect width="36" height="8" y="16" fill="#ffce00"/></svg><span class="flag-pill-name">Deutsch</span><span class="flag-pill-code">DE</span></a><a class="flag-pill" data-set-locale="fr" href="/checkpoint-delta?lang=fr" lang="fr-FR" title="Français" aria-label="Français"><svg class="flag-svg" viewBox="0 0 36 24" width="27" height="18" aria-hidden="true" focusable="false"><rect width="12" height="24" x="0" fill="#002395"/><rect width="12" height="24" x="12" fill="#ffffff"/><rect width="12" height="24" x="24" fill="#ed2939"/></svg><span class="flag-pill-name">Français</span><span class="flag-pill-code">FR</span></a><a class="flag-pill" data-set-locale="en-us" href="/checkpoint-delta?lang=en-us" lang="en-US" title="English (US)" aria-label="English (US)"><svg class="flag-svg" viewBox="0 0 36 24" width="27" height="18" aria-hidden="true" focusable="false"><rect width="36" height="24" fill="#ffffff"/><g fill="#b22234"><rect width="36" height="1.85" y="0"/><rect width="36" height="1.85" y="3.7"/><rect width="36" height="1.85" y="7.4"/><rect width="36" height="1.85" y="11.1"/><rect width="36" height="1.85" y="14.8"/><rect width="36" height="1.85" y="18.5"/><rect width="36" height="1.85" y="22.15"/></g><rect width="15.5" height="12.95" fill="#3c3b6e"/><g fill="#ffffff"><circle cx="3" cy="2.6" r="0.75"/><circle cx="6.2" cy="2.6" r="0.75"/><circle cx="9.4" cy="2.6" r="0.75"/><circle cx="12.6" cy="2.6" r="0.75"/><circle cx="4.6" cy="5.2" r="0.75"/><circle cx="7.8" cy="5.2" r="0.75"/><circle cx="11" cy="5.2" r="0.75"/><circle cx="3" cy="7.8" r="0.75"/><circle cx="6.2" cy="7.8" r="0.75"/><circle cx="9.4" cy="7.8" r="0.75"/><circle cx="12.6" cy="7.8" r="0.75"/><circle cx="4.6" cy="10.4" r="0.75"/><circle cx="7.8" cy="10.4" r="0.75"/><circle cx="11" cy="10.4" r="0.75"/></g></svg><span class="flag-pill-name">English (US)</span><span class="flag-pill-code">EN-US</span></a><a class="flag-pill" data-set-locale="en-ca" href="/checkpoint-delta?lang=en-ca" lang="en-CA" title="English (CA)" aria-label="English (CA)"><svg class="flag-svg" viewBox="0 0 36 24" width="27" height="18" aria-hidden="true" focusable="false"><rect width="9" height="24" x="0" fill="#d80621"/><rect width="18" height="24" x="9" fill="#ffffff"/><rect width="9" height="24" x="27" fill="#d80621"/><path d="M18,4.5 L19.4,8.2 L21.4,7.5 L20.5,10.6 L23.5,10.2 L22.6,12 L24.2,13.2 L20.4,14.5 L21,16.2 L18.5,15.8 L18.5,19.5 H17.5 V15.8 L15,16.2 L15.6,14.5 L11.8,13.2 L13.4,12 L12.5,10.2 L15.5,10.6 L14.6,7.5 L16.6,8.2 Z" fill="#d80621"/></svg><span class="flag-pill-name">English (CA)</span><span class="flag-pill-code">EN-CA</span></a><a class="flag-pill" data-set-locale="fr-ca" href="/checkpoint-delta?lang=fr-ca" lang="fr-CA" title="Français (CA)" aria-label="Français (CA)"><svg class="flag-svg" viewBox="0 0 36 24" width="27" height="18" aria-hidden="true" focusable="false"><rect width="9" height="24" x="0" fill="#d80621"/><rect width="18" height="24" x="9" fill="#ffffff"/><rect width="9" height="24" x="27" fill="#d80621"/><path d="M18,4.5 L19.4,8.2 L21.4,7.5 L20.5,10.6 L23.5,10.2 L22.6,12 L24.2,13.2 L20.4,14.5 L21,16.2 L18.5,15.8 L18.5,19.5 H17.5 V15.8 L15,16.2 L15.6,14.5 L11.8,13.2 L13.4,12 L12.5,10.2 L15.5,10.6 L14.6,7.5 L16.6,8.2 Z" fill="#d80621"/></svg><span class="flag-pill-name">Français (CA)</span><span class="flag-pill-code">FR-CA</span></a><a class="flag-pill" data-set-locale="la" href="/checkpoint-delta?lang=la" lang="la" title="Latina (Romana)" aria-label="Latina (Romana)"><svg class="flag-svg" viewBox="0 0 36 24" width="27" height="18" aria-hidden="true" focusable="false"><rect width="36" height="24" fill="#8b1a20"/><rect x="1.5" y="1.5" width="33" height="21" rx="1" fill="none" stroke="#e5b53a" stroke-width="1.3"/><path d="M9.5,18.2 C6.4,15.5 6.4,8.5 9.5,5.8 M26.5,18.2 C29.6,15.5 29.6,8.5 26.5,5.8" fill="none" stroke="#f0c351" stroke-width="1.4" stroke-linecap="round"/><text x="18" y="15.1" text-anchor="middle" fill="#f7d56e" font-family="Georgia,'Times New Roman',serif" font-size="8.4" font-weight="700" letter-spacing="0.7">SPQR</text></svg><span class="flag-pill-name">Latina (Romana)</span><span class="flag-pill-code">LA</span></a>
+            <a class="flag-pill" data-set-locale="en-us" href="/checkpoint-delta?lang=en-us" lang="en-US" title="English (US)" aria-label="English (US)" aria-current="true"><svg class="flag-svg" viewBox="0 0 36 24" width="27" height="18" aria-hidden="true" focusable="false"><rect width="36" height="24" fill="#ffffff"/><g fill="#b22234"><rect width="36" height="1.85" y="0"/><rect width="36" height="1.85" y="3.7"/><rect width="36" height="1.85" y="7.4"/><rect width="36" height="1.85" y="11.1"/><rect width="36" height="1.85" y="14.8"/><rect width="36" height="1.85" y="18.5"/><rect width="36" height="1.85" y="22.15"/></g><rect width="15.5" height="12.95" fill="#3c3b6e"/><g fill="#ffffff"><circle cx="3" cy="2.6" r="0.75"/><circle cx="6.2" cy="2.6" r="0.75"/><circle cx="9.4" cy="2.6" r="0.75"/><circle cx="12.6" cy="2.6" r="0.75"/><circle cx="4.6" cy="5.2" r="0.75"/><circle cx="7.8" cy="5.2" r="0.75"/><circle cx="11" cy="5.2" r="0.75"/><circle cx="3" cy="7.8" r="0.75"/><circle cx="6.2" cy="7.8" r="0.75"/><circle cx="9.4" cy="7.8" r="0.75"/><circle cx="12.6" cy="7.8" r="0.75"/><circle cx="4.6" cy="10.4" r="0.75"/><circle cx="7.8" cy="10.4" r="0.75"/><circle cx="11" cy="10.4" r="0.75"/></g></svg><span class="flag-pill-name">English (US)</span><span class="flag-pill-code">EN-US</span></a><a class="flag-pill" data-set-locale="x-valdauran" href="/checkpoint-delta?lang=x-valdauran" lang="x-valdauran" title="Valdauràn" aria-label="Valdauràn"><svg class="flag-svg" viewBox="0 0 36 24" width="27" height="18" aria-hidden="true" focusable="false"><rect width="36" height="8" y="0" fill="#1d4f91"/><rect width="36" height="8" y="8" fill="#f0b429"/><rect width="36" height="8" y="16" fill="#b81d2a"/><path d="M14,8.5 H22 V13 C22,15.5 18,17.2 18,17.2 C18,17.2 14,15.5 14,13 Z" fill="#163c70" stroke="#ffffff" stroke-width="0.9"/><polygon points="15,13.2 16.8,10 18,12 19.3,9.8 21,13.2" fill="#ffffff"/><line x1="15.8" y1="15" x2="20.2" y2="12" stroke="#fbbf24" stroke-width="0.9"/><line x1="20.2" y1="15" x2="15.8" y2="12" stroke="#fbbf24" stroke-width="0.9"/></svg><span class="flag-pill-name">Valdauràn</span><span class="flag-pill-code">VA</span></a>
           </div>
         </div>
 
         <div class="lamp-switcher" role="group" aria-label="Display lighting">
-          <button type="button" class="lamp-btn" data-lamp-btn="light" aria-pressed="false">Dzòrn</button>
+          <button type="button" class="lamp-btn" data-lamp-btn="light" aria-pressed="false">Daylight</button>
           <button type="button" class="lamp-btn" data-lamp-btn="auto" aria-pressed="true">Auto</button>
-          <button type="button" class="lamp-btn" data-lamp-btn="dark" aria-pressed="false">Noit</button>
+          <button type="button" class="lamp-btn" data-lamp-btn="dark" aria-pressed="false">Evening</button>
         </div>
       </div>
     </div>
   </header>
-  <aside class="valdauran-switch-banner" data-locale-switch-banner data-recommended-text="★" aria-label="Language switch">
+  <aside class="valdauran-switch-banner" aria-label="Worldbuilding language toggle">
     <div class="valdauran-switch-inner">
-      <span><strong>Valdauràn</strong> — Navigàtz en Valdauràn (lengua nacionàlda). Cambiàr en un clic :</span>
+      <span><strong>Worldbuilding Lore Language</strong> — Viewing in English (US). Explore this sanctuary guide in its constructed Romance language:</span>
       <div class="switch-banner-flags">
-        <a class="switch-flag-chip" data-switch-locale="en-gb" data-set-locale="en-gb" href="/checkpoint-delta?lang=en-gb" lang="en-GB"><svg class="flag-svg" viewBox="0 0 36 24" width="27" height="18" aria-hidden="true" focusable="false"><rect width="36" height="24" fill="#012169"/><path d="M0,0 L36,24 M36,0 L0,24" stroke="#ffffff" stroke-width="4.5"/><path d="M0,0 L36,24 M36,0 L0,24" stroke="#c8102e" stroke-width="2.2"/><path d="M18,0 V24 M0,12 H36" stroke="#ffffff" stroke-width="7.5"/><path d="M18,0 V24 M0,12 H36" stroke="#c8102e" stroke-width="4.5"/></svg><span>English (UK)</span></a><a class="switch-flag-chip" data-switch-locale="de" data-set-locale="de" href="/checkpoint-delta?lang=de" lang="de-DE"><svg class="flag-svg" viewBox="0 0 36 24" width="27" height="18" aria-hidden="true" focusable="false"><rect width="36" height="8" y="0" fill="#111111"/><rect width="36" height="8" y="8" fill="#dd0000"/><rect width="36" height="8" y="16" fill="#ffce00"/></svg><span>Deutsch</span></a><a class="switch-flag-chip" data-switch-locale="fr" data-set-locale="fr" href="/checkpoint-delta?lang=fr" lang="fr-FR"><svg class="flag-svg" viewBox="0 0 36 24" width="27" height="18" aria-hidden="true" focusable="false"><rect width="12" height="24" x="0" fill="#002395"/><rect width="12" height="24" x="12" fill="#ffffff"/><rect width="12" height="24" x="24" fill="#ed2939"/></svg><span>Français</span></a><a class="switch-flag-chip" data-switch-locale="en-us" data-set-locale="en-us" href="/checkpoint-delta?lang=en-us" lang="en-US"><svg class="flag-svg" viewBox="0 0 36 24" width="27" height="18" aria-hidden="true" focusable="false"><rect width="36" height="24" fill="#ffffff"/><g fill="#b22234"><rect width="36" height="1.85" y="0"/><rect width="36" height="1.85" y="3.7"/><rect width="36" height="1.85" y="7.4"/><rect width="36" height="1.85" y="11.1"/><rect width="36" height="1.85" y="14.8"/><rect width="36" height="1.85" y="18.5"/><rect width="36" height="1.85" y="22.15"/></g><rect width="15.5" height="12.95" fill="#3c3b6e"/><g fill="#ffffff"><circle cx="3" cy="2.6" r="0.75"/><circle cx="6.2" cy="2.6" r="0.75"/><circle cx="9.4" cy="2.6" r="0.75"/><circle cx="12.6" cy="2.6" r="0.75"/><circle cx="4.6" cy="5.2" r="0.75"/><circle cx="7.8" cy="5.2" r="0.75"/><circle cx="11" cy="5.2" r="0.75"/><circle cx="3" cy="7.8" r="0.75"/><circle cx="6.2" cy="7.8" r="0.75"/><circle cx="9.4" cy="7.8" r="0.75"/><circle cx="12.6" cy="7.8" r="0.75"/><circle cx="4.6" cy="10.4" r="0.75"/><circle cx="7.8" cy="10.4" r="0.75"/><circle cx="11" cy="10.4" r="0.75"/></g></svg><span>English (US)</span></a><a class="switch-flag-chip" data-switch-locale="en-ca" data-set-locale="en-ca" href="/checkpoint-delta?lang=en-ca" lang="en-CA"><svg class="flag-svg" viewBox="0 0 36 24" width="27" height="18" aria-hidden="true" focusable="false"><rect width="9" height="24" x="0" fill="#d80621"/><rect width="18" height="24" x="9" fill="#ffffff"/><rect width="9" height="24" x="27" fill="#d80621"/><path d="M18,4.5 L19.4,8.2 L21.4,7.5 L20.5,10.6 L23.5,10.2 L22.6,12 L24.2,13.2 L20.4,14.5 L21,16.2 L18.5,15.8 L18.5,19.5 H17.5 V15.8 L15,16.2 L15.6,14.5 L11.8,13.2 L13.4,12 L12.5,10.2 L15.5,10.6 L14.6,7.5 L16.6,8.2 Z" fill="#d80621"/></svg><span>English (CA)</span></a><a class="switch-flag-chip" data-switch-locale="fr-ca" data-set-locale="fr-ca" href="/checkpoint-delta?lang=fr-ca" lang="fr-CA"><svg class="flag-svg" viewBox="0 0 36 24" width="27" height="18" aria-hidden="true" focusable="false"><rect width="9" height="24" x="0" fill="#d80621"/><rect width="18" height="24" x="9" fill="#ffffff"/><rect width="9" height="24" x="27" fill="#d80621"/><path d="M18,4.5 L19.4,8.2 L21.4,7.5 L20.5,10.6 L23.5,10.2 L22.6,12 L24.2,13.2 L20.4,14.5 L21,16.2 L18.5,15.8 L18.5,19.5 H17.5 V15.8 L15,16.2 L15.6,14.5 L11.8,13.2 L13.4,12 L12.5,10.2 L15.5,10.6 L14.6,7.5 L16.6,8.2 Z" fill="#d80621"/></svg><span>Français (CA)</span></a><a class="switch-flag-chip" data-switch-locale="la" data-set-locale="la" href="/checkpoint-delta?lang=la" lang="la"><svg class="flag-svg" viewBox="0 0 36 24" width="27" height="18" aria-hidden="true" focusable="false"><rect width="36" height="24" fill="#8b1a20"/><rect x="1.5" y="1.5" width="33" height="21" rx="1" fill="none" stroke="#e5b53a" stroke-width="1.3"/><path d="M9.5,18.2 C6.4,15.5 6.4,8.5 9.5,5.8 M26.5,18.2 C29.6,15.5 29.6,8.5 26.5,5.8" fill="none" stroke="#f0c351" stroke-width="1.4" stroke-linecap="round"/><text x="18" y="15.1" text-anchor="middle" fill="#f7d56e" font-family="Georgia,'Times New Roman',serif" font-size="8.4" font-weight="700" letter-spacing="0.7">SPQR</text></svg><span>Latina (Romana)</span></a>
+        <a class="switch-flag-chip" data-switch-locale="x-valdauran" data-set-locale="x-valdauran" href="/checkpoint-delta?lang=x-valdauran" lang="x-valdauran" translate="no"><svg class="flag-svg" viewBox="0 0 36 24" width="27" height="18" aria-hidden="true" focusable="false"><rect width="36" height="8" y="0" fill="#1d4f91"/><rect width="36" height="8" y="8" fill="#f0b429"/><rect width="36" height="8" y="16" fill="#b81d2a"/><path d="M14,8.5 H22 V13 C22,15.5 18,17.2 18,17.2 C18,17.2 14,15.5 14,13 Z" fill="#163c70" stroke="#ffffff" stroke-width="0.9"/><polygon points="15,13.2 16.8,10 18,12 19.3,9.8 21,13.2" fill="#ffffff"/><line x1="15.8" y1="15" x2="20.2" y2="12" stroke="#fbbf24" stroke-width="0.9"/><line x1="20.2" y1="15" x2="15.8" y2="12" stroke="#fbbf24" stroke-width="0.9"/></svg><span>View in Valdauràn</span></a>
       </div>
     </div>
   </aside>
@@ -288,9 +280,9 @@
     
     <section class="hero-castle" aria-labelledby="checkpoint-heading">
       <div>
-        <span class="eyebrow-badge">Administràld per Castèld de Pieralta · 1.5 km a l’Èst · Intrada €0</span>
-        <h1 id="checkpoint-heading" class="hero-title">Musèu Memoriàld de la Guèrra Freda Checkpoint Delta (Puorta d’Orient)</h1>
-        <p class="hero-lead">A solamènt 1.5 km a l’èst de Castèld de Pieralta sus la fruntiera checa (Gara de Puorta d’Orient, un arrèst gratuìt de TPV Regio R1 dempuèi Gara de Pieralta-Vald), la Fundaziòn consèrva intactes els 3.2 ha de la plaza oèst de Checkpoint Delta — testimòni viu fàcia a l’anciàn complèxe fortificàld de Brod nad Lesy (1948–1989).</p>
+        <span class="eyebrow-badge">Operated by the Castèld de Pieralta Sanctuary Trust · 1.5 km East · €0 Admission</span>
+        <h1 id="checkpoint-heading" class="hero-title">Checkpoint Delta (Puorta d’Orient) Cold War Border Memorial Museum</h1>
+        <p class="hero-lead">Just 1.5 km east of Castèld de Pieralta at the Czech border (Gara de Puorta d’Orient, one free TPV Regio R1 stop from Gara de Pieralta-Vald), the Sanctuary Trust preserves Valdaura’s 3.2 ha Western Cold War inspection plaza intact—standing witness where democratic Europe faced the fortified Brod nad Lesy Iron Curtain crossing from 1948 to 1989.</p>
       </div>
       <figure class="hero-frame">
         <img src="https://assets.raggiesoft.com/raggiesoft-valdaura/images/checkpoint-delta-2003-preserved-museum.jpg" width="1200" height="675" fetchpriority="high" alt="Checkpoint Delta 2003 Preserved Cold War Border Memorial Museum" />
@@ -299,61 +291,61 @@
     </section>
 
     <div class="sanctuary-callout" role="note">
-      <p style="margin:0;color:var(--ink-secondary);font-size:0.92rem;"><strong>Nòta Pedagogica : Checkpoint Delta (Puorta d’Orient) e Brod nad Lesy sòn de luòcs fictìus del romàn The Keys to Pieralta, inspiràlds de l’istòria autentica del Ridèld de Fèrre entre Bavièra e Checoslovaquia.</strong></p>
+      <p style="margin:0;color:var(--ink-secondary);font-size:0.92rem;"><strong>Educational Framing Note: Checkpoint Delta (Puorta d’Orient) and Brod nad Lesy are fictional Cold War border sites from The Keys to Pieralta, grounded in authentic Inner-German and Czechoslovak–Bavarian Iron Curtain border history.</strong></p>
     </div>
 
     <section class="section-block" aria-labelledby="era-toggle-heading">
       <div class="era-comparison-box">
-        <h2 id="era-toggle-heading" class="section-title" style="font-size:1.4rem;margin-bottom:0.85rem;">Comparàr la Fruntiera : Guèrra Freda (1988) contra Musèu Preservàld (2003)</h2>
+        <h2 id="era-toggle-heading" class="section-title" style="font-size:1.4rem;margin-bottom:0.85rem;">Compare the Crossing: Late 1980s Cold War Watch vs. 2003 Preserved Memorial</h2>
         <div class="era-toggle-bar" role="group" aria-label="Checkpoint Delta historical era comparison">
-          <button type="button" class="btn-surface" data-era-btn="2003" aria-pressed="true">Veire el Musèu en 2003</button>
-          <button type="button" class="btn-surface" data-era-btn="1988" aria-pressed="false">Veire la Fruntiera en 1988</button>
+          <button type="button" class="btn-surface" data-era-btn="2003" aria-pressed="true">View 2003 Preserved Museum Plaza</button>
+          <button type="button" class="btn-surface" data-era-btn="1988" aria-pressed="false">View 1988 Cold War Standoff</button>
         </div>
 
         <figure data-era-panel="2003" class="hero-frame" style="margin:0;">
           <img src="https://assets.raggiesoft.com/raggiesoft-valdaura/images/checkpoint-delta-2003-preserved-museum.jpg" width="1200" height="675" loading="lazy" alt="Checkpoint Delta in 2003 — Preserved Western Plaza & Step-Free Museum Pavilion" />
-          <figcaption>Memoriàld Preservàld en 2003 : las barreras de l’èst an laissàld plaça als bòsques de Boèmia, mentre que els auvents oèst, els portìcs de 1986 e el pavilhòn de veire sensa escalèrs demòran avièrts a tots.</figcaption>
+          <figcaption>2003 Preserved Memorial &amp; Open Border: Czechia’s demolished eastern fortifications have given way to green Bohemian hills, while Valdaura’s Western inspection canopies, 1986 radiation portals, and step-free glass museum pavilion stand preserved.</figcaption>
         </figure>
 
         <figure data-era-panel="1988" class="hero-frame hidden" style="margin:0;">
           <img src="https://assets.raggiesoft.com/raggiesoft-valdaura/images/checkpoint-delta-1988-cold-war.jpg" width="1200" height="675" loading="lazy" alt="Checkpoint Delta in 1988 — Late Cold War Standoff Facing Brod nad Lesy" />
-          <figcaption>Fin dels ans 1980 (avans novembre de 1989) : auvents doanèrs valdauràns, pòste OTAN, filas de camiòns TIR e miraduors armàlds de Brod nad Lesy de l’autre costàld del puont.</figcaption>
+          <figcaption>Late 1980s (Before November 1989): Armed Valdauran customs canopies, NATO Allied Military Liaison booth, TIR truck queues, and the fortified eastern Brod nad Lesy watchtowers and wire across the bridge.</figcaption>
         </figure>
       </div>
     </section>
 
     <section class="section-block" aria-labelledby="exhibits-heading">
       <div class="section-header">
-        <h2 id="exhibits-heading" class="section-title">Quatre Espacis Permanents (75 cm d’Autuor de Vista Asseta)</h2>
+        <h2 id="exhibits-heading" class="section-title">Four Permanent Outdoor &amp; Gallery Exhibits (75 cm Seated Sightlines)</h2>
       </div>
       <div class="cards-grid-2">
         
         <article class="castle-card">
           <div class="castle-card-body">
-            <span class="section-kicker">Auvènt 1 · Coratge a Travèrs las Linhas</span>
-            <h3 class="castle-card-title">La Placa del « Tren de la Libertàld » (1951) e el Tronc d’Avet Cavàld (1983)</h3>
-            <p>Descuobrètz la placa en fonda de la locomotiva checoslovaca de setembre de 1951 passada a 70 km/h cap a Valdaura, expausada al costàld del tronc d’avet cavàld qu’amaguèc un lutièr e sa filha de sèt ans en novembre de 1983.</p>
+            <span class="section-kicker">Canopy 1 · Courage Across the Line</span>
+            <h3 class="castle-card-title">The 1951 &quot;Freedom Express&quot; Plate &amp; 1983 Hollowed Spruce Log</h3>
+            <p>Examine the cast-iron smokebox number plate from the September 1951 runaway Czechoslovak steam train whose crew wired down the dead-man switch at 70 km/h into Valdaura—displayed beside the actual hollowed Bohemian timber-truck spruce log that carried a persecuted violin maker and his seven-year-old daughter to safety in November 1983.</p>
           </div>
         </article>
         <article class="castle-card">
           <div class="castle-card-body">
-            <span class="section-kicker"> Intrada del Puont · Velha OTAN</span>
-            <h3 class="castle-card-title">La Linha Blanca dels 40 m d’Agost de 1968 e el Pòste OTAN</h3>
-            <p>Traversàtz la linha de granìt blanc marcant l’arrèst dels carris del Pacte de Varsòvia a 40 m del sòl valdauràn en agost de 1968 mentre que 1 400 refugiàlds èran abrigàlds a Castèld de Pieralta, just davant el pòste de ligam OTAN (US / UK / FR / CA).</p>
+            <span class="section-kicker">Bridge Apron · NATO Watch</span>
+            <h3 class="castle-card-title">The 40 m August 1968 Stripe &amp; NATO Liaison Booth</h3>
+            <p>Walk across the permanent white granite line marking where Warsaw Pact tanks halted 40 m short of Valdauran soil during the August 1968 Prague Spring invasion while 1,400 stranded citizens sheltered inside Castèld de Pieralta, right beside the restored US / UK / FR / CA NATO Allied Military Liaison observation post.</p>
           </div>
         </article>
         <article class="castle-card">
           <div class="castle-card-body">
-            <span class="section-kicker">Auvènt 2 · 27–28 Apr 1986</span>
-            <h3 class="castle-card-title">Els Portìcs de Detecziòn de Tchernòbil sus Camiòns TIR</h3>
-            <p>Passàtz jos els portìcs originals que sonèron a mièjanoit el 27–28 Apr 1986 davant l’Iòde-131 e el Cèsi-137 preses dins els filtres d’aire dels camiòns de l’Èst — alertant Valdaura mai d’òras avans el nòrd d’Euròpa.</p>
+            <span class="section-kicker">Canopy 2 · 27–28 Apr 1986</span>
+            <h3 class="castle-card-title">The Chernobyl Express-Freight Scintillation Portals</h3>
+            <p>Stand beneath the original anti-smuggling radiation frames that tripped at midnight on 27–28 Apr 1986 on fresh Iodine-131 and Caesium-137 caked onto nonstop eastern TIR truck air filters—alerting Valdauran physicists hours before northern Europe and prompting immediate cistern tarping and quiet potassium-iodide handoffs to Czech drivers.</p>
           </div>
         </article>
         <article class="castle-card">
           <div class="castle-card-body">
-            <span class="section-kicker">Pavilhòn d’Archìus · Memòria Sensa Censura</span>
-            <h3 class="castle-card-title">L’Anciàna Zòna Interdita de Brod nad Lesy (28 ha)</h3>
-            <p>Dins de vitrinas a 75 cm, fòtos aerianas e mapas mostron cossì el barratge èst engabiava sos pròpris ciutadàns : 60+ vilatges de Boèmia rasàlds, bandas de sabla, gàbia ferroviària de 90 min e faussa fruntiera d’emboscada sus 500 m – 1.5 km.</p>
+            <span class="section-kicker">Museum Pavilion · Un-Whitewashed Border Reality</span>
+            <h3 class="castle-card-title">The Demolished 28 ha Brod nad Lesy Death-Strip Archive</h3>
+            <p>Presented in 75 cm wheelchair-eye-level vitrines, declassified aerial photographs and maps document how the former eastern border was built solely to cage its own citizens inside: 60+ bulldozed Bohemian ghost villages, raked sand trace strips, attack-dog wires, 90 min steel-mesh rail inspection cages, and a 500 m – 1.5 km &quot;False-Border&quot; staged deception zone.</p>
           </div>
         </article>
       </div>
@@ -361,24 +353,24 @@
 
     <section class="section-block" aria-labelledby="checkpoint-transit-heading">
       <div class="sanctuary-callout">
-        <h2 id="checkpoint-transit-heading" class="section-title" style="font-size:1.35rem;">Venìr a Checkpoint Delta Dempuèi Castèld de Pieralta (€0 Gratuìt)</h2>
-        <p style="margin:0;color:var(--ink-secondary);">L’intrada als auvents exteriors e al pavilhòn de veire ès a €0 tota l’annada. Prenètz la naveta gratuita C1 fins a Gara de Pieralta-Vald, puèi el tren TPV Regio R1 un sol arrèst cap a l’èst (3 minutas) fins a Gara de Puorta d’Orient.</p>
+        <h2 id="checkpoint-transit-heading" class="section-title" style="font-size:1.35rem;">Visiting Checkpoint Delta From Castèld de Pieralta (€0 Free)</h2>
+        <p style="margin:0;color:var(--ink-secondary);">Admission to both the outdoor preserved canopies and the step-free glass archival pavilion is €0 year-round. Take free kneeling Route C1 from Castèld de Pieralta down to Gara de Pieralta-Vald, then ride TPV Regio R1 one stop east (3 minutes) directly to Gara de Puorta d’Orient—complete with 75 cm exhibits, tactile bronze terrain models, and accessible restrooms.</p>
       </div>
     </section>
 
     
     <section class="section-block" aria-labelledby="ridge-map-heading">
       <div class="era-comparison-box" data-ridge-map>
-        <span class="section-kicker">Mapa Interactiva de l’Esperòn de 750 m → Checkpoint Delta (1,5 km)</span>
-        <h2 id="ridge-map-heading" class="section-title" style="margin-bottom:0.35rem;">Perduors Sensa Escalièrs : De Puorta Principàld al Musèu de la Frontièra</h2>
-        <p class="section-lead" style="margin-bottom:1rem;">Clicàtz sus cada etapa de la crèsta de calcari (+70 m) fins a la vald orientàlda per verificàr l’accessibilitàld en fautuèlh rodant e l’istòria de cada luòc.</p>
-        <div class="ridge-stops-grid" role="group" aria-label="Perduors Sensa Escalièrs : De Puorta Principàld al Musèu de la Frontièra">
-          <button type="button" class="ridge-stop-btn" data-ridge-stop="stop-1" data-stop-elev="+70 m · West Spur" data-stop-title="1. Puorta Principàld e El Memoriàld de las 46 Lanternas Scuras" data-stop-detail="Arrèst de l’autobùs C1 a nivèld. Passatge ribat de 2,0 m sensa ressaut davant las 46 lanternas de bronze (75 cm) e la flama etèrna. Silenci absolùd e fotografias interditas." aria-pressed="true"><span class="ridge-stop-elev">+70 m · West Spur</span><strong class="ridge-stop-code">1 · Puorta Principàld &amp; Stop #1</strong></button><button type="button" class="ridge-stop-btn" data-ridge-stop="stop-2" data-stop-elev="+71 m · Outer Bailey" data-stop-title="2. La Cort Bassa e el Salon del Forn Alpin (100 % Sensa Tabàc)" data-stop-detail="Estrudèl caud de poma-nòga cuèit a sièis oras del matìn, chocolàt caud, cidre sensa alcòl, uòus Koko-Kapsel e toaletas adaptadas amb 2,0 m de rotaziòn." aria-pressed="false"><span class="ridge-stop-elev">+71 m · Outer Bailey</span><strong class="ridge-stop-code">2 · La Cort Bassa &amp; Bakehouse</strong></button><button type="button" class="ridge-stop-btn" data-ridge-stop="stop-3" data-stop-elev="+73 m → +91 m · Shaft" data-stop-title="3. La Cort Mezana e l’Ascensuor d’Alumini de 18 m (Zèro Cavilha)" data-stop-detail=" Estructura autoportanta d’alumini aeronautìc dins el pùtz medievàld de 2,4 m × 2,4 m (Clip Quatre de 1992), capabla de portàr dos fautuèlhs rodants costàld a costàld sensa traucàr un sol millimètre de piera del sègle XIII." aria-pressed="false"><span class="ridge-stop-elev">+73 m → +91 m · Shaft</span><strong class="ridge-stop-code">3 · 18 m Wine-Hoist Lift</strong></button><button type="button" class="ridge-stop-btn" data-ridge-stop="stop-4" data-stop-elev="+91 m · Upper Keep" data-stop-title="4. Tor Granda (Sala de las Cartas 1274) e Biblioteca de 15 000 Volùms" data-stop-detail="Parquèt de roire del sègle XVI a nivèld dirècte de l’ascensuor, amb el Rotlèu Sobeiràn de 1274 e el Registre dels Guardians Onoraris Estèla d’Aur." aria-pressed="false"><span class="ridge-stop-elev">+91 m · Upper Keep</span><strong class="ridge-stop-code">4 · Tor Granda &amp; 15k Library</strong></button><button type="button" class="ridge-stop-btn" data-ridge-stop="stop-5" data-stop-elev="+68 m · Roman Bedrock" data-stop-title="5. Caves Romanas d’Era 1 e La Galaria del Tesòr (Vitrinas a 75 cm)" data-stop-detail="Accessible per la rampa medievàlda de tonèls o per l’ascensuor. Bastìd a +70 m sus la ròca romana (100 % epargnàld per l’aiga de las grandas inondaziòns d’agòst de 2002 mentre las tempèstas batèron las lausas del sègle XVI), uèi abrita 42 còfres de 1938 a 75 cm." aria-pressed="false"><span class="ridge-stop-elev">+68 m · Roman Bedrock</span><strong class="ridge-stop-code">5 · Era 1 &amp; Galaria del Tesòr</strong></button><button type="button" class="ridge-stop-btn" data-ridge-stop="stop-6" data-stop-elev="+68 m · Orchard Terrace" data-stop-title="6. Tunèl Sosterrenh e Residéncia Familhàlda de Calcari 2003 (Privàld)" data-stop-detail="Espaci 100 % privàld de la familha (non avièrt als turistas), bastìd en 2003 sus l’emplazamènt de la barraca de 1954 amb ascensuors dobles e tunèl caud cap al pè de l’ascensuor del castèld." aria-pressed="false"><span class="ridge-stop-elev">+68 m · Orchard Terrace</span><strong class="ridge-stop-code">6 · Postern Residence (Privàld)</strong></button><button type="button" class="ridge-stop-btn" data-ridge-stop="stop-7" data-stop-elev="+92 m · East Cliff Tip" data-stop-title="7. Tor de Garda Orientàlda (Vista a 70 m sus la Gòrja e Svatý Brod)" data-stop-detail="Punt exacte ont s’auçava la bandièra azura de santuari en agòst de 1968 davant els tancs sovietìcs a 1,5 km en vald (accessible en fautuèlh fins al pè; 48 escalièrs espiràlds dins la torreta)." aria-pressed="false"><span class="ridge-stop-elev">+92 m · East Cliff Tip</span><strong class="ridge-stop-code">7 · Eastern Watchtower</strong></button><button type="button" class="ridge-stop-btn" data-ridge-stop="stop-8" data-stop-elev="+0 m · 1.5 km East" data-stop-title="8. Musèu e Resèrva de Checkpoint Delta (Puorta d’Orient · 1,5 km a l’Èst)" data-stop-detail="100 % a nivèld e avièrt tot l’an (Gara de Puorta d’Orient, TPV R1 gratuìt): marquises 1 e 2, locomotiva de 1951, linha dels tancs de 1968, tronc d’avèt de 1983, portàlds de Tchernobyl (27 d’abrìld 1986) e maqueta de las 4 zònas." aria-pressed="false"><span class="ridge-stop-elev">+0 m · 1.5 km East</span><strong class="ridge-stop-code">8 · Checkpoint Delta Museum</strong></button>
+        <span class="section-kicker">Interactive 750 m Limestone Spur &amp; 1.5 km Valley Elevation Guide</span>
+        <h2 id="ridge-map-heading" class="section-title" style="margin-bottom:0.35rem;">Step-Free Architectural Map: Main Gatehouse to Checkpoint Delta</h2>
+        <p class="section-lead" style="margin-bottom:1rem;">Click any of the eight stops from the 70-meter limestone cliff down to the preserved Cold War border plaza 1.5 km east to inspect dual-wheelchair routing and architectural highlights.</p>
+        <div class="ridge-stops-grid" role="group" aria-label="Step-Free Architectural Map: Main Gatehouse to Checkpoint Delta">
+          <button type="button" class="ridge-stop-btn" data-ridge-stop="stop-1" data-stop-elev="+70 m · West Spur" data-stop-title="1. Puorta Principàld &amp; Stop #1: Memorial of the 46 Darkened Lanterns" data-stop-detail="Kneeling Route C1 shuttle drop-off onto smooth stone paving. Every guided tour begins in total silence along a 2.0 m vaulted cloister before the 46 shuttered bronze lanterns chiseled at 75 cm seated eye level (zero photography)." aria-pressed="true"><span class="ridge-stop-elev">+70 m · West Spur</span><strong class="ridge-stop-code">1 · Puorta Principàld &amp; Stop #1</strong></button><button type="button" class="ridge-stop-btn" data-ridge-stop="stop-2" data-stop-elev="+71 m · Outer Bailey" data-stop-title="2. La Cort Bassa (Outer Courtyard), Stables Shop &amp; Smoke-Free Bakehouse" data-stop-detail="Smooth stone wheelchair lanes connecting the scratch-baked 6:00 AM apple-walnut strudel bakery, hot chocolate, non-alcoholic spiced ciders, Koko-Kapsel chocolate capsule eggs, and two-meter accessible restrooms." aria-pressed="false"><span class="ridge-stop-elev">+71 m · Outer Bailey</span><strong class="ridge-stop-code">2 · La Cort Bassa &amp; Bakehouse</strong></button><button type="button" class="ridge-stop-btn" data-ridge-stop="stop-3" data-stop-elev="+73 m → +91 m · Shaft" data-stop-title="3. La Cort Mezana &amp; Zero-Bolt 18 m Aerospace-Aluminum Wine-Hoist Elevator" data-stop-detail="Self-supporting aerospace-grade aluminum elevator tower resting on a neoprene bedrock pad inside the 2.4 m × 2.4 m thirteenth-century wine-hoist shaft (&quot;Clip Four&quot;), carrying two wheelchairs side by side 18 vertical meters with zero holes drilled into medieval stone." aria-pressed="false"><span class="ridge-stop-elev">+73 m → +91 m · Shaft</span><strong class="ridge-stop-code">3 · 18 m Wine-Hoist Lift</strong></button><button type="button" class="ridge-stop-btn" data-ridge-stop="stop-4" data-stop-elev="+91 m · Upper Keep" data-stop-title="4. Tor Granda (1274 Charter Hall) &amp; 15,000-Volume Renaissance Library" data-stop-detail="Dead-level sixteenth-century oak parquet right outside the upper elevator landing, home to the 1274 Sovereign Roll of Succession, the Golden Star Honorary Guardians register, and 15,000 Renaissance manuscripts." aria-pressed="false"><span class="ridge-stop-elev">+91 m · Upper Keep</span><strong class="ridge-stop-code">4 · Tor Granda &amp; 15k Library</strong></button><button type="button" class="ridge-stop-btn" data-ridge-stop="stop-5" data-stop-elev="+68 m · Roman Bedrock" data-stop-title="5. Era 1 Roman Bedrock Cellars &amp; La Galaria del Tesòr (75 cm Cases)" data-stop-detail="Reached down the gentle fourteenth-century wine-barrel ramp or lower elevator stop. Perched +70 m on Roman bedrock (100% immune to river water during the August 2002 Central European Floods, whose gale-driven rainstorms prompted the EU-funded 16th-century slate-roof restoration overhead), its flat flagstones house all 42 unsealed 1938 chests at 75 cm eye level." aria-pressed="false"><span class="ridge-stop-elev">+68 m · Roman Bedrock</span><strong class="ridge-stop-code">5 · Era 1 &amp; Galaria del Tesòr</strong></button><button type="button" class="ridge-stop-btn" data-ridge-stop="stop-6" data-stop-elev="+68 m · Orchard Terrace" data-stop-title="6. Underground Tunnel &amp; Rebuilt 2003 Four-Story Limestone Residence (Privàld)" data-stop-detail="Strictly private 14-person family home (closed to public tours), built in summer 2003 in matching Alpine limestone and slate where the leaky 1954 cinderblock shed once stood, linked by a heated Basement B1 tunnel straight to the wine-hoist elevator." aria-pressed="false"><span class="ridge-stop-elev">+68 m · Orchard Terrace</span><strong class="ridge-stop-code">6 · Postern Residence (Privàld)</strong></button><button type="button" class="ridge-stop-btn" data-ridge-stop="stop-7" data-stop-elev="+92 m · East Cliff Tip" data-stop-title="7. Thirteenth-Century Eastern Watchtower Parapet (70 m Gorge Overlook)" data-stop-detail="Exact cliff point visible in the corner of 1968 Cold War history-textbook photos where Count Aldric raised the azure sanctuary flag above the Soviet tank standoff 1.5 km east (step-free Eastern Terrace overlook beside the turret base)." aria-pressed="false"><span class="ridge-stop-elev">+92 m · East Cliff Tip</span><strong class="ridge-stop-code">7 · Eastern Watchtower</strong></button><button type="button" class="ridge-stop-btn" data-ridge-stop="stop-8" data-stop-elev="+0 m · 1.5 km East" data-stop-title="8. Preserved Checkpoint Delta Cold War Border Museum (1.5 km East in Valley)" data-stop-detail="100% step-free and open year-round via fare-free TPV Regio R1 (Gara de Puorta d’Orient): Canopies 1 &amp; 2, the 1951 Freedom Express plate, the 1968 M60/T-55 tank stripe, the 1983 hollowed spruce escape log, the April 27, 1986 Chernobyl TIR radiation portals, and the 75 cm False-Border relief model." aria-pressed="false"><span class="ridge-stop-elev">+0 m · 1.5 km East</span><strong class="ridge-stop-code">8 · Checkpoint Delta Museum</strong></button>
         </div>
         <div class="ridge-detail-panel" aria-live="polite">
           <span id="ridge-active-elev" class="led-headcode">+70 m · West Spur</span>
-          <h3 id="ridge-active-title" class="castle-card-title" style="margin:0.45rem 0 0.35rem;">1. Puorta Principàld e El Memoriàld de las 46 Lanternas Scuras</h3>
-          <p id="ridge-active-detail" style="margin:0;color:var(--ink-secondary);">Arrèst de l’autobùs C1 a nivèld. Passatge ribat de 2,0 m sensa ressaut davant las 46 lanternas de bronze (75 cm) e la flama etèrna. Silenci absolùd e fotografias interditas.</p>
+          <h3 id="ridge-active-title" class="castle-card-title" style="margin:0.45rem 0 0.35rem;">1. Puorta Principàld &amp; Stop #1: Memorial of the 46 Darkened Lanterns</h3>
+          <p id="ridge-active-detail" style="margin:0;color:var(--ink-secondary);">Kneeling Route C1 shuttle drop-off onto smooth stone paving. Every guided tour begins in total silence along a 2.0 m vaulted cloister before the 46 shuttered bronze lanterns chiseled at 75 cm seated eye level (zero photography).</p>
         </div>
       </div>
     </section>
@@ -387,31 +379,31 @@
   <footer class="site-footer">
     <div class="footer-inner">
       <div>
-        <strong>Castèld de Pieralta (pieralta.raggiesoft.com)</strong> — Guida oficiàld de visita de Castèld de Pieralta, La Galaria del Tesòr, els Diluns Sensa Barreras, els vòts pediatrìcs de Fondaziòn Estèla d’Aur e el Musèu Memoriàld de Checkpoint Delta.
+        <strong>Castèld de Pieralta (pieralta.raggiesoft.com)</strong> — Official visitor guide to Castèld de Pieralta, La Galaria del Tesòr, monthly Barrier-Free Mondays, Fondaziòn Estèla d’Aur pediatric wishes, and the Checkpoint Delta Cold War Border Memorial Museum &amp; Preserve.
       </div>
       <div class="count-locale-note">
-        Els guidas de visita en anglés nòrd-americàn (EN-US / EN-CA) e francés canadjàn (FR-CA) sòn publicàlds a la demanda personàlda de Cuont Benedìt Pier de Valbrun.
+        U.S. English (EN-US), Canadian English (EN-CA), and Canadian French (FR-CA) visitor editions are published at the personal request of Virginia Beach–born Cuont Benedìt Pier de Valbrun.
       </div>
       <ul class="footer-links">
-        <li><a href="/">Fortalesa Santuari</a></li>
-        <li><a href="/visit">Preparàr la Visita</a></li>
-        <li><a href="/castle-and-treasury">5 Epòcas e Tesòr</a></li>
-        <li><a href="/sanctuary">Sensa Barreras e Vòts</a></li>
-        <li><a href="/checkpoint-delta">Musèu Checkpoint Delta</a></li>
-        <li><a href="https://valdaura.raggiesoft.com">Republica de Valdaura</a></li>
+        <li><a href="/">Sanctuary Fortress</a></li>
+        <li><a href="/visit">Plan Your Visit</a></li>
+        <li><a href="/castle-and-treasury">5 Eras &amp; Treasury</a></li>
+        <li><a href="/sanctuary">Barrier-Free &amp; Wishes</a></li>
+        <li><a href="/checkpoint-delta">Checkpoint Delta Museum</a></li>
+        <li><a href="https://valdaura.raggiesoft.com">Republic of Valdaura</a></li>
         <li><a href="https://valdaura.raggiesoft.com/learn/lexicon">Lexicòn Valdauràn</a></li>
-        <li><a href="https://books.raggiesoft.com/pieralta">Legìr el Romàn</a></li>
+        <li><a href="https://books.raggiesoft.com/pieralta">Read the Novel</a></li>
         <li><a href="https://raggiesoft.com">RaggieSoft Home</a></li>
         <li><a href="https://raggiesoft.com/about/privacy">Privacy Policy</a></li>
         <li><a href="https://raggiesoft.com/about/terms">Terms of Service</a></li>
       </ul>
       <p class="fictitious-disclaimer">
-        Avìs de Licéncia e d’Entitàlds Fictivas : El còdi fuont ès jos licéncia MIT ; la pròsa, el lexìc valdauràn e las illustraciòns sòn jos licéncia CC BY-SA 4.0. Castèld de Pieralta, Republica de Valdaura, Casa de Valbrun, Cuont Benedìt Pier de Valbrun, Laurenz Sèra, Màster Caspar Ròca, Fondaziòn Estèla d’Aur, TPV e Checkpoint Delta sòn d’òbras de ficziòn creadas per Michael P. Ragsdale. (Commercial licensing via <a href="https://raggiesoft.com/raggiesoft-media/licensing/commercial">RaggieSoft Media</a>.)
+        Licensing &amp; Fictitious Entities Notice: Source code is licensed under the MIT License; narrative prose, conlang terms, and original illustrations are licensed under CC BY-SA 4.0. Castèld de Pieralta, Republica de Valdaura, Casa de Valbrun, Cuont Benedìt Pier de Valbrun, Castellan Laurenz Sèra, Màster Caspar Ròca, Fondaziòn Estèla d’Aur, TPV, and Checkpoint Delta are works of fiction created by Michael P. Ragsdale. Real historical periods are referenced respectfully for civic and educational context. (Commercial licensing via <a href="https://raggiesoft.com/raggiesoft-media/licensing/commercial">RaggieSoft Media</a>.)
       </p>
     </div>
   </footer>
 
-  <script src="/assets/client.be9acc7ce7.js" defer></script>
-  <script src="https://assets.raggiesoft.com/common/js/raggiesoft-network.js?v=20261214c" defer></script>
+  <script src="/assets/client.7c7d7a35e0.js" defer></script>
+  <script src="https://assets.raggiesoft.com/common/js/raggiesoft-network.js?v=20261214e" defer></script>
 </body>
 </html>

@@ -23,29 +23,16 @@
   document.documentElement.setAttribute('data-js-ready', 'true');
 
   var LAMP_STORAGE_KEY = 'rs_pieralta_lamp_mode';
-  var SHARED_LOCALE_KEY = 'rs_valdaura_locale';
+  var SHARED_LOCALE_KEY = 'rs_lore_valdauran';
 
   var VALID_SITE_LOCALES = {
-    'x-valdauran': 1,
-    'en-gb': 1,
     'en-us': 1,
-    'en-ca': 1,
-    de: 1,
-    fr: 1,
-    'fr-ca': 1,
-    la: 1
+    'x-valdauran': 1
   };
 
   var ALL_NETWORK_LOCALES = {
-    'x-valdauran': 1,
-    'en-gb': 1,
     'en-us': 1,
-    'en-ca': 1,
-    de: 1,
-    fr: 1,
-    'fr-ca': 1,
-    cs: 1,
-    la: 1
+    'x-valdauran': 1
   };
 
   function getSavedLampMode() {
@@ -100,10 +87,11 @@
   function purgeLegacyHostCookie() {
     try {
       var curHost = (window.location.hostname || '').toLowerCase();
+      document.cookie = 'rs_valdaura_locale=; Path=/; Max-Age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT';
       if (curHost.slice(-15) === '.raggiesoft.com') {
-        document.cookie = SHARED_LOCALE_KEY + '=; Path=/; Max-Age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT';
-        document.cookie = SHARED_LOCALE_KEY + '=; Path=/; Max-Age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT; Secure';
+        document.cookie = 'rs_valdaura_locale=; Domain=.raggiesoft.com; Path=/; Max-Age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT; Secure';
       }
+      window.localStorage.removeItem('rs_valdaura_locale');
     } catch (e0) {}
   }
 
@@ -141,15 +129,13 @@
     if (!ALL_NETWORK_LOCALES[normalized]) return;
     purgeLegacyHostCookie();
     try {
-      var host = (window.location.hostname || '').toLowerCase();
-      var isSharedDomain = host === 'raggiesoft.com' || host.slice(-15) === '.raggiesoft.com';
-      var domainAttr = isSharedDomain ? '; Domain=.raggiesoft.com' : '';
+      /* Host-scoped cookie ONLY (no `Domain=.raggiesoft.com`!) so toggling Valdauràn
+       * on `pieralta.raggiesoft.com` never leaks onto any other RaggieSoft website. */
       var secureAttr = window.location.protocol === 'https:' ? '; Secure' : '';
       document.cookie =
         SHARED_LOCALE_KEY +
         '=' +
         encodeURIComponent(normalized) +
-        domainAttr +
         '; Path=/; Max-Age=31536000; SameSite=Lax' +
         secureAttr;
     } catch (e) {
@@ -210,9 +196,8 @@
     var saved = readSavedSiteLocale();
     if (!saved || !VALID_SITE_LOCALES[saved]) return;
     if (window.location.pathname === '/404.html') return;
-    var explicitNow = (document.documentElement.getAttribute('data-site-locale') || '').toLowerCase() || 'x-valdauran';
-    var isRootDefault = document.documentElement.getAttribute('data-is-root-default') === 'true';
-    if (explicitNow !== saved || (isRootDefault && saved === 'x-valdauran')) {
+    var explicitNow = (document.documentElement.getAttribute('data-site-locale') || '').toLowerCase() || 'en-us';
+    if (explicitNow !== saved) {
       window.location.reload();
     }
   }
