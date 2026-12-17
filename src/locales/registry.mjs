@@ -2,27 +2,18 @@
  * @license MIT
  * ============================================================================
  * READ-ALONG TEACHING OVERVIEW: src/locales/registry.mjs
- * Property: https://pieralta.raggiesoft.com (8-Locale Flag & Dialect Engine)
+ * Property: https://pieralta.raggiesoft.com (2-Way `en-US` <-> `Valdauràn` Engine)
  * ============================================================================
  * PLAIN-ENGLISH PURPOSE:
- *   Provides the shared 8-flag inline `<svg>` selector definitions (`VA`,
- *   `EN-GB`, `DE`, `FR`, `EN-US`, `EN-CA`, `FR-CA`, and `LA` Classical Roman
- *   Latin), regional dialect inheritance (`deriveRegionalLocale`), and
- *   build-time key parity assertion (`assertCompleteKeyParity`) for
- *   `Castèld de Pieralta`.
+ *   Provides the 2-way inline `<svg>` flag badges (`EN-US` and `VA`), regional
+ *   American English derivation (`deriveRegionalLocale`), and build-time key
+ *   parity assertion (`assertCompleteKeyParity`) for `Castèld de Pieralta`.
  * ============================================================================
  */
 
 export const FLAG_SVGS = {
   'x-valdauran': `<svg class="flag-svg" viewBox="0 0 36 24" width="27" height="18" aria-hidden="true" focusable="false"><rect width="36" height="8" y="0" fill="#1d4f91"/><rect width="36" height="8" y="8" fill="#f0b429"/><rect width="36" height="8" y="16" fill="#b81d2a"/><path d="M14,8.5 H22 V13 C22,15.5 18,17.2 18,17.2 C18,17.2 14,15.5 14,13 Z" fill="#163c70" stroke="#ffffff" stroke-width="0.9"/><polygon points="15,13.2 16.8,10 18,12 19.3,9.8 21,13.2" fill="#ffffff"/><line x1="15.8" y1="15" x2="20.2" y2="12" stroke="#fbbf24" stroke-width="0.9"/><line x1="20.2" y1="15" x2="15.8" y2="12" stroke="#fbbf24" stroke-width="0.9"/></svg>`,
-  'en-gb': `<svg class="flag-svg" viewBox="0 0 36 24" width="27" height="18" aria-hidden="true" focusable="false"><rect width="36" height="24" fill="#012169"/><path d="M0,0 L36,24 M36,0 L0,24" stroke="#ffffff" stroke-width="4.5"/><path d="M0,0 L36,24 M36,0 L0,24" stroke="#c8102e" stroke-width="2.2"/><path d="M18,0 V24 M0,12 H36" stroke="#ffffff" stroke-width="7.5"/><path d="M18,0 V24 M0,12 H36" stroke="#c8102e" stroke-width="4.5"/></svg>`,
-  'en-us': `<svg class="flag-svg" viewBox="0 0 36 24" width="27" height="18" aria-hidden="true" focusable="false"><rect width="36" height="24" fill="#ffffff"/><g fill="#b22234"><rect width="36" height="1.85" y="0"/><rect width="36" height="1.85" y="3.7"/><rect width="36" height="1.85" y="7.4"/><rect width="36" height="1.85" y="11.1"/><rect width="36" height="1.85" y="14.8"/><rect width="36" height="1.85" y="18.5"/><rect width="36" height="1.85" y="22.15"/></g><rect width="15.5" height="12.95" fill="#3c3b6e"/><g fill="#ffffff"><circle cx="3" cy="2.6" r="0.75"/><circle cx="6.2" cy="2.6" r="0.75"/><circle cx="9.4" cy="2.6" r="0.75"/><circle cx="12.6" cy="2.6" r="0.75"/><circle cx="4.6" cy="5.2" r="0.75"/><circle cx="7.8" cy="5.2" r="0.75"/><circle cx="11" cy="5.2" r="0.75"/><circle cx="3" cy="7.8" r="0.75"/><circle cx="6.2" cy="7.8" r="0.75"/><circle cx="9.4" cy="7.8" r="0.75"/><circle cx="12.6" cy="7.8" r="0.75"/><circle cx="4.6" cy="10.4" r="0.75"/><circle cx="7.8" cy="10.4" r="0.75"/><circle cx="11" cy="10.4" r="0.75"/></g></svg>`,
-  'en-ca': `<svg class="flag-svg" viewBox="0 0 36 24" width="27" height="18" aria-hidden="true" focusable="false"><rect width="9" height="24" x="0" fill="#d80621"/><rect width="18" height="24" x="9" fill="#ffffff"/><rect width="9" height="24" x="27" fill="#d80621"/><path d="M18,4.5 L19.4,8.2 L21.4,7.5 L20.5,10.6 L23.5,10.2 L22.6,12 L24.2,13.2 L20.4,14.5 L21,16.2 L18.5,15.8 L18.5,19.5 H17.5 V15.8 L15,16.2 L15.6,14.5 L11.8,13.2 L13.4,12 L12.5,10.2 L15.5,10.6 L14.6,7.5 L16.6,8.2 Z" fill="#d80621"/></svg>`,
-  de: `<svg class="flag-svg" viewBox="0 0 36 24" width="27" height="18" aria-hidden="true" focusable="false"><rect width="36" height="8" y="0" fill="#111111"/><rect width="36" height="8" y="8" fill="#dd0000"/><rect width="36" height="8" y="16" fill="#ffce00"/></svg>`,
-  fr: `<svg class="flag-svg" viewBox="0 0 36 24" width="27" height="18" aria-hidden="true" focusable="false"><rect width="12" height="24" x="0" fill="#002395"/><rect width="12" height="24" x="12" fill="#ffffff"/><rect width="12" height="24" x="24" fill="#ed2939"/></svg>`,
-  // Both `en-ca` and `fr-ca` use the national Canadian Maple Leaf per ISO 3166-1 / BCP-47 (`-CA` = Canada):
-  'fr-ca': `<svg class="flag-svg" viewBox="0 0 36 24" width="27" height="18" aria-hidden="true" focusable="false"><rect width="9" height="24" x="0" fill="#d80621"/><rect width="18" height="24" x="9" fill="#ffffff"/><rect width="9" height="24" x="27" fill="#d80621"/><path d="M18,4.5 L19.4,8.2 L21.4,7.5 L20.5,10.6 L23.5,10.2 L22.6,12 L24.2,13.2 L20.4,14.5 L21,16.2 L18.5,15.8 L18.5,19.5 H17.5 V15.8 L15,16.2 L15.6,14.5 L11.8,13.2 L13.4,12 L12.5,10.2 L15.5,10.6 L14.6,7.5 L16.6,8.2 Z" fill="#d80621"/></svg>`,
-  la: `<svg class="flag-svg" viewBox="0 0 36 24" width="27" height="18" aria-hidden="true" focusable="false"><rect width="36" height="24" fill="#8b1a20"/><rect x="1.5" y="1.5" width="33" height="21" rx="1" fill="none" stroke="#e5b53a" stroke-width="1.3"/><path d="M9.5,18.2 C6.4,15.5 6.4,8.5 9.5,5.8 M26.5,18.2 C29.6,15.5 29.6,8.5 26.5,5.8" fill="none" stroke="#f0c351" stroke-width="1.4" stroke-linecap="round"/><text x="18" y="15.1" text-anchor="middle" fill="#f7d56e" font-family="Georgia,'Times New Roman',serif" font-size="8.4" font-weight="700" letter-spacing="0.7">SPQR</text></svg>`
+  'en-us': `<svg class="flag-svg" viewBox="0 0 36 24" width="27" height="18" aria-hidden="true" focusable="false"><rect width="36" height="24" fill="#ffffff"/><g fill="#b22234"><rect width="36" height="1.85" y="0"/><rect width="36" height="1.85" y="3.7"/><rect width="36" height="1.85" y="7.4"/><rect width="36" height="1.85" y="11.1"/><rect width="36" height="1.85" y="14.8"/><rect width="36" height="1.85" y="18.5"/><rect width="36" height="1.85" y="22.15"/></g><rect width="15.5" height="12.95" fill="#3c3b6e"/><g fill="#ffffff"><circle cx="3" cy="2.6" r="0.75"/><circle cx="6.2" cy="2.6" r="0.75"/><circle cx="9.4" cy="2.6" r="0.75"/><circle cx="12.6" cy="2.6" r="0.75"/><circle cx="4.6" cy="5.2" r="0.75"/><circle cx="7.8" cy="5.2" r="0.75"/><circle cx="11" cy="5.2" r="0.75"/><circle cx="3" cy="7.8" r="0.75"/><circle cx="6.2" cy="7.8" r="0.75"/><circle cx="9.4" cy="7.8" r="0.75"/><circle cx="12.6" cy="7.8" r="0.75"/><circle cx="4.6" cy="10.4" r="0.75"/><circle cx="7.8" cy="10.4" r="0.75"/><circle cx="11" cy="10.4" r="0.75"/></g></svg>`
 };
 
 export const LOCALE_DEFINITIONS = [
@@ -92,30 +83,6 @@ export const EN_GB_TO_EN_US_SWAPS = [
   [/\btoilets\b/g, 'restrooms'],
   [/\bautumn\b/g, 'fall'],
   [/\bAutumn\b/g, 'Fall']
-];
-
-export const EN_GB_TO_EN_CA_SWAPS = [
-  [/\bcar park\b/g, 'parking lot'],
-  [/\bCar Park\b/g, 'Parking Lot'],
-  [/\bcar parks\b/g, 'parking lots'],
-  [/\bpassenger lifts\b/g, 'passenger elevators'],
-  [/\bpassenger lift\b/g, 'passenger elevator'],
-  [/\bhoist lift\b/g, 'hoist elevator'],
-  [/\bHoist Lift\b/g, 'Hoist Elevator'],
-  [/\bstep-free lift\b/g, 'step-free elevator'],
-  [/\btoilets\b/g, 'washrooms']
-];
-
-export const FR_FR_TO_FR_CA_SWAPS = [
-  [/\bweek-ends\b/g, 'fins de semaine'],
-  [/\bweek-end\b/g, 'fin de semaine'],
-  [/\bWeek-end\b/g, 'Fin de semaine'],
-  [/\bparking\b/g, 'stationnement'],
-  [/\bParking\b/g, 'Stationnement'],
-  [/\be-mail\b/g, 'courriel'],
-  [/\bshopping\b/g, 'magasinage'],
-  [/\blycée\b/g, 'école secondaire / cégep'],
-  [/\bpetit-déjeuner\b/g, 'déjeuner']
 ];
 
 export function deriveRegionalLocale(baseNode, swapRules = [], overrideNode = undefined) {
